@@ -53,7 +53,7 @@ Effects run after the version’s own retiming, in this order: time, then lens, 
 
 Timeline layers that ffmpeg can window use `enable='between(t,a,b)'`. Fisheye, reverse, minterpolate, and graph filters use split, filter, and `overlay=enable=` instead. Reverse runs after the clip is already at the output rate, in chunks that stay under 512 MB and two seconds.
 
-The edit screen is a JSON edit decision list. Only `TimelineEditor` mutates it. Undo and redo restore snapshots. Export is a separate file. The preview is a stand-in; a real `video_player` proxy for filters the shader cannot draw is not wired yet.
+The edit screen is a JSON edit decision list. Only `TimelineEditor` mutates it. Undo and redo restore snapshots. Export is a separate file. Play builds a 540p, four-second proxy with the same runner the phone uses and plays it with `video_player` when the source is a real file. Sample clips have no file to play.
 
 The voice sheet talks to OpenRouter only at `https://openrouter.ai/api/v1/chat/completions`. You type the model name. The key is stored with `flutter_secure_storage` (iOS keychain `first_unlock_this_device`, Android default RSA-OAEP and AES-GCM). Logs pass through `redactSecrets`. Tool calls stop after 8 rounds. `get_project` returns ids and parameters, never file paths. Export and delete always need a tap. Cloud transcription and the monthly spend cap are off until you turn them on.
 
@@ -61,7 +61,7 @@ The voice sheet talks to OpenRouter only at `https://openrouter.ai/api/v1/chat/c
 
 SDR is the default. An HDR source is tone-mapped with `zscale` and `tonemap=hable` into BT.709. The Settings switch asks for HDR HLG 10-bit HEVC (`hevc_videotoolbox`, `main10`, `p010le`, `arib-std-b67`, `hvc1`). That path is iOS-only and turns off when any effect is on. Dolby Vision RPU is dropped.
 
-The app encoder is `h264_videotoolbox` at about 20 Mbps, `yuv420p`. It never selects `libx264`. If the hardware encoder fails, the same encoder is retried only by failing that version cleanly. A desktop demo may pass another encoder to the CLI; that encoder is not what the phone ships.
+The phone encoder is hardware: `h264_videotoolbox` at about 20 Mbps, `yuv420p`, or `hevc_videotoolbox` for the HDR path. Android uses `h264_mediacodec` or `hevc_mediacodec`. It never selects `libx264`. If the hardware encoder fails, that version retries once with mpeg4. A desktop demo may pass another encoder to the CLI; that encoder is not what the phone ships.
 
 The phone links `ffmpeg_kit_flutter_new_full` (LGPL, zimg, VideoToolbox, MediaCodec, no GPL codecs). The package named `ffmpeg_kit_flutter_new` is the GPL build and includes libx264, so it is not a dependency. iOS encodes with `h264_videotoolbox` or `hevc_videotoolbox`. Android encodes with `h264_mediacodec` or `hevc_mediacodec`. If that fails, the same version retries with mpeg4, which is part of FFmpeg’s LGPL core. libopenh264 is BSD and would be allowed, but this kit does not bundle it. Linux tests keep `ProcessFfmpegRunner`, which shells out to `ffmpeg`, behind the same `FfmpegRunner` interface. LGPL on iOS still expects a way to relink. That is an obligation to decide before an App Store release, not legal advice. FrameFlow’s own source is MIT. See [LICENSE](LICENSE) and the Licenses screen.
 
