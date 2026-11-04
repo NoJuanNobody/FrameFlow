@@ -102,12 +102,12 @@ These match the open questions in the plan. They are constants or settings, not 
 
 ## Design frames
 
-- [Pick](design/ffd/pick.png)
-- [Creating](design/ffd/creating.png)
-- [Saved](design/ffd/saved.png)
-- [Lens](design/ffd/effects-lens.png)
-- [Time](design/ffd/effects-time.png)
-- [Light](design/ffd/effects-light.png)
-- [Edit](design/ffd/edit-timeline.png)
-- [Voice](design/ffd/voice-agent.png)
-- [Settings](design/ffd/settings-ai.png)
+- [Pick](design/ffd/frameflow-pick.png)
+- [Creating](design/ffd/frameflow-creating.png)
+- [Saved](design/ffd/frameflow-saved.png)
+- [Lens](design/ffd/frameflow-effects-lens.png)
+- [Time](design/ffd/frameflow-effects-time.png)
+- [Light](design/ffd/frameflow-effects-light.png)
+- [Edit](design/ffd/frameflow-edit-timeline.png)
+- [Voice](design/ffd/frameflow-voice-agent.png)
+- [Settings](design/ffd/frameflow-settings-ai.png)
