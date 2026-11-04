@@ -124,9 +124,13 @@ class _ScriptedCapture implements MasterCapture {
   Future<CapturedMaster?> finish() async => master;
 }
 
-class _Runner implements FfmpegRunner {
+class _Runner extends FfmpegRunner {
   @override
-  Future<FfmpegRunResult> run(FfmpegCommand command) async {
+  Future<FfmpegRunResult> run(
+    FfmpegCommand command, {
+    void Function(double progress)? onProgress,
+    Duration? expectedDuration,
+  }) async {
     return const FfmpegRunResult(exitCode: 0, stderr: '');
   }
 }

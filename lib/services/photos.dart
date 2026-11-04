@@ -6,6 +6,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../derive/derive_cli.dart';
 import '../derive/planner.dart';
+import '../export/kit_ffmpeg_runner.dart';
 import 'clips.dart';
 
 /// What the pick screen asks the photo library for.
@@ -137,6 +138,14 @@ String? _rate(Object? value) {
 
 /// Runs ffprobe when it is installed.
 Future<ClipProbe> probeMediaFile(String path, {bool photosSlowMotion = false}) async {
+  if (Platform.isIOS || Platform.isAndroid) {
+    final raw = await probeWithKit(path);
+    final decoded = jsonDecode(raw);
+    return clipProbeFromFfprobe(
+      Map<String, Object?>.from(decoded as Map),
+      photosSlowMotion: photosSlowMotion,
+    );
+  }
   final result = await Process.run('ffprobe', [
     '-v',
     'error',

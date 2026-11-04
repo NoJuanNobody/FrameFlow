@@ -47,6 +47,14 @@
 			</array>
 		</dict>
 	</dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.frameflow.frameflow.derive</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>processing</string>
+	</array>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>FrameFlow reads a video you choose so it can derive slow motion, normal speed, time-lapse, and cinematic versions from the original file.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

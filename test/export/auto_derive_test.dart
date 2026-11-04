@@ -132,12 +132,16 @@ const _master = CapturedMaster(
   duration: Duration(seconds: 1),
 );
 
-class _MemoryRunner implements FfmpegRunner {
+class _MemoryRunner extends FfmpegRunner {
   final commands = <FfmpegCommand>[];
   int exitCode = 0;
 
   @override
-  Future<FfmpegRunResult> run(FfmpegCommand command) async {
+  Future<FfmpegRunResult> run(
+    FfmpegCommand command, {
+    void Function(double progress)? onProgress,
+    Duration? expectedDuration,
+  }) async {
     commands.add(command);
     return FfmpegRunResult(
       exitCode: exitCode,

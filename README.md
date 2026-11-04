@@ -63,7 +63,7 @@ SDR is the default. An HDR source is tone-mapped with `zscale` and `tonemap=habl
 
 The app encoder is `h264_videotoolbox` at about 20 Mbps, `yuv420p`. It never selects `libx264`. If the hardware encoder fails, the same encoder is retried only by failing that version cleanly. A desktop demo may pass another encoder to the CLI; that encoder is not what the phone ships.
 
-The intended phone build is the LGPL kit `ffmpeg_kit_flutter_new_full` (zimg and VideoToolbox, no GPL codecs). This tree does not depend on that package yet, because the Linux test host has no iOS or Android ffmpeg kit. `FfmpegCommand.arguments` is already the list `FFmpegKit.executeWithArguments` expects, and the desktop runner shells out to `ffmpeg`. LGPL on iOS still expects a way to relink. That is an obligation to decide before an App Store release, not legal advice. FrameFlow’s own source is MIT. See [LICENSE](LICENSE) and the Licenses screen.
+The phone links `ffmpeg_kit_flutter_new_full` (LGPL, zimg, VideoToolbox, MediaCodec, no GPL codecs). The package named `ffmpeg_kit_flutter_new` is the GPL build and includes libx264, so it is not a dependency. iOS encodes with `h264_videotoolbox` or `hevc_videotoolbox`. Android encodes with `h264_mediacodec` or `hevc_mediacodec`. If that fails, the same version retries with mpeg4, which is part of FFmpeg’s LGPL core. libopenh264 is BSD and would be allowed, but this kit does not bundle it. Linux tests keep `ProcessFfmpegRunner`, which shells out to `ffmpeg`, behind the same `FfmpegRunner` interface. LGPL on iOS still expects a way to relink. That is an obligation to decide before an App Store release, not legal advice. FrameFlow’s own source is MIT. See [LICENSE](LICENSE) and the Licenses screen.
 
 ## What is implemented, and what is still a stub
 
@@ -76,14 +76,14 @@ Implemented and covered by tests:
 - Edit decision list, undo, redo, split, trim nudge, edit filter graph.
 - Agent tool checks, confirm-before-export-and-delete, round cap, secret redaction, pinned URL.
 - Pick, Creating (with an Effects sheet on every tile), Saved, Edit, Voice, and Settings screens. Sample clips exercise the flow when Photos is empty. A sample is labeled as a plan, not a saved file.
-- Photos import asks for the original file (`loadFile(isOrigin: true)`) and re-probes it. Files import refuses RAW and plans a 1080p HEVC proxy. Saves go to a FrameFlow album when `gal` can create one.
+- Photos import asks for the original file (`loadFile(isOrigin: true)`) and re-probes it with FFprobeKit on a phone. Files import refuses RAW and plans a 1080p HEVC proxy. Saves go to a FrameFlow album when `gal` can create one.
+- FFmpegKit statistics drive the progress on each Creating tile. Cancel stops the session. The queue is written to app support and, after a kill, unfinished versions come back as “Paused — tap to continue”.
+- iOS asks for extra background time and, on iOS 26, submits a `BGContinuedProcessingTask`. Android runs a foreground service with a progress notification (`dataSync`, and `mediaProcessing` on API 35).
 
 Stubbed on purpose:
 
-- `ffmpeg_kit_flutter_new_full` is not linked. A phone build still needs that package, or a process that can run the same argument list.
-- iOS background processing (`BGContinuedProcessingTask` on iOS 26, a short background task otherwise) and the Android foreground service are not native code. The Dart queue pauses and asks you to tap to continue.
 - iCloud download progress is not shown. The import waits on `loadFile`.
-- Edit preview does not play a proxy. The toolbar edits the decision list.
+- The edit preview builds a 540p proxy when a real file is selected. Sample clips have nothing to play.
 - Voice uses a local stand-in utterance. `speech_to_text` and `flutter_tts` are dependencies, and the microphone permission is only for the agent, but live recognition is not connected. No OpenRouter call is made without a key you save yourself.
 - Smooth slow motion is a planner warning and a per-effect “fill in frames” switch. It is not applied automatically to the 30 fps version.
 - Subject segmentation is not used. Background blur stays a center mask.

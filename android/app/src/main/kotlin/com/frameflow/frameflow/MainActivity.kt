@@ -1,5 +1,62 @@
 package com.frameflow.frameflow
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "begin" -> {
+                        requestNotificationPermission()
+                        startEncode("Creating versions", 0)
+                        result.success(null)
+                    }
+                    "progress" -> {
+                        val fraction = call.argument<Double>("fraction") ?: 0.0
+                        val label = call.argument<String>("label") ?: "Creating versions"
+                        val percent = (fraction * 100).toInt().coerceIn(0, 100)
+                        startEncode(label, percent)
+                        result.success(null)
+                    }
+                    "end" -> {
+                        stopService(Intent(this, EncodeForegroundService::class.java))
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT < 33) return
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4101)
+    }
+
+    private fun startEncode(text: String, progress: Int) {
+        val intent = Intent(this, EncodeForegroundService::class.java)
+            .putExtra(EncodeForegroundService.EXTRA_TEXT, text)
+            .putExtra(EncodeForegroundService.EXTRA_PROGRESS, progress)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(intent)
+        } else {
+            startService(intent)
+        }
+    }
+
+    companion object {
+        private const val CHANNEL = "com.frameflow/background"
+    }
+}

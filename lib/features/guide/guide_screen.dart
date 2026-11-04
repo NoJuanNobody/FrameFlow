@@ -51,8 +51,9 @@ class LicensesScreen extends ConsumerWidget {
         padding: EdgeInsets.all(24),
         child: Text(
           'FrameFlow’s own source is under the MIT license in LICENSE.\n\n'
-          'Video encoding is meant to use ffmpeg_kit_flutter_new_full, the LGPL build with zimg and VideoToolbox and without GPL codecs such as libx264. '
-          'The phone app never selects libx264. If hardware encoding fails, that version fails cleanly or retries the same hardware encoder at a lower bitrate.\n\n'
+          'Video encoding uses ffmpeg_kit_flutter_new_full. That package is LGPL and has no GPL codecs. '
+          'The package named ffmpeg_kit_flutter_new is the GPL build and includes libx264, so FrameFlow does not use it. '
+          'iOS encodes with VideoToolbox and Android with MediaCodec. If hardware encoding fails, that version retries with the built-in mpeg4 encoder. libopenh264 would be license-compatible, but this kit does not include it.\n\n'
           'LGPL on iOS still expects a way to relink the library. That obligation is not a legal opinion. Decide it before an App Store release.\n\n'
           'Lens flares and light leaks are drawn with ffmpeg geq. No third-party overlay clips are bundled.',
           style: TextStyle(height: 1.4),

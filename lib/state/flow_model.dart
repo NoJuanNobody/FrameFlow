@@ -3,18 +3,22 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../derive/encoders.dart';
 import '../derive/edit_project.dart';
 import '../derive/effects.dart';
 import '../derive/ffmpeg_command.dart';
 import '../derive/planner.dart';
 import '../derive/sampling.dart';
 import '../export/ffmpeg_runner.dart';
-import '../export/gallery_saver.dart';
+import '../export/kit_ffmpeg_runner.dart';
+import '../services/checkpoint.dart';
 import '../services/clips.dart';
 import '../services/dslr_proxy.dart';
 import '../services/job_queue.dart';
 import '../services/photos.dart';
+import '../services/processing_session.dart';
 import '../services/secret_store.dart';
+import '../export/gallery_saver.dart';
 
 final flowProvider = ChangeNotifierProvider<FlowModel>((ref) => FlowModel());
 
@@ -30,14 +34,21 @@ class FlowModel extends ChangeNotifier {
     FfmpegRunner? runner,
     GallerySaver? gallery,
     PhotosSource? photos,
+    ProcessingSession? session,
+    DeriveCheckpoint? restored,
+    this.persist,
   }) : recent = [...(recent ?? sampleClips)],
        secrets = secrets ?? MemorySecretStore(),
        editor = editor ?? TimelineEditor(),
        runner = runner ?? const ProcessFfmpegRunner(),
        gallery = gallery ?? GalGallerySaver(),
-       photos = photos ?? const PluginPhotosSource() {
+       photos = photos ?? const PluginPhotosSource(),
+       session = session ?? const NoopProcessingSession() {
     for (final mode in allDeriveModes) {
       effects[mode] = defaultEffectSpecs();
+    }
+    if (restored != null) {
+      _applyCheckpoint(restored.interrupted());
     }
   }
 
@@ -47,6 +58,8 @@ class FlowModel extends ChangeNotifier {
   final FfmpegRunner runner;
   final GallerySaver gallery;
   final PhotosSource photos;
+  final ProcessingSession session;
+  final void Function(DeriveCheckpoint checkpoint)? persist;
   final DerivePlanner planner = const DerivePlanner();
 
   AppPage page = AppPage.pick;
@@ -68,6 +81,11 @@ class FlowModel extends ChangeNotifier {
   String? agentReply;
   String? pendingConfirm;
   DeriveMode? effectsMode;
+  String? previewPath;
+  bool previewBusy = false;
+  int _generation = 0;
+  var _cancelRequested = false;
+  DateTime? _lastProgressNote;
 
   static const rampNotice = photosRampNotice;
 
@@ -140,7 +158,12 @@ class FlowModel extends ChangeNotifier {
   }
 
   Future<void> importFromFiles(String path) async {
-    final plan = planDslrImport(inputPath: path, outputPath: '$path.proxy.mp4');
+    final encoders = encodersFor(currentEncodePlatform());
+    final plan = planDslrImport(
+      inputPath: path,
+      outputPath: '$path.proxy.mp4',
+      encoder: encoders.hevc,
+    );
     if (!plan.accepted) {
       importError = plan.message;
       notifyListeners();
@@ -160,9 +183,12 @@ class FlowModel extends ChangeNotifier {
   }
 
   Future<void> _runJobs() async {
+    final generation = ++_generation;
+    _cancelRequested = false;
     busy = true;
     notifyListeners();
     await Future<void>.delayed(const Duration(milliseconds: 1));
+    if (generation != _generation) return;
     final clip = probe;
     if (clip == null) {
       busy = false;
@@ -170,11 +196,16 @@ class FlowModel extends ChangeNotifier {
     }
     final plans = {for (final plan in planner.planClip(clip)) plan.mode: plan};
     final sourcePath = selected?.sample == true ? null : selected?.path;
+    if (sourcePath != null) {
+      await session.begin();
+    }
     for (final job in jobs.jobs) {
+      if (generation != _generation || _cancelRequested) break;
       if (job.status != JobStatus.queued && job.status != JobStatus.paused) {
         continue;
       }
       await Future<void>.delayed(Duration.zero);
+      if (generation != _generation || _cancelRequested) break;
       final plan = plans[job.mode];
       if (plan == null || !plan.enabled || plan.plan == null) {
         jobs.markFailed(job.mode, plan?.skipReason ?? 'Skipped.');
@@ -182,6 +213,7 @@ class FlowModel extends ChangeNotifier {
         continue;
       }
       jobs.markRunning(job.mode);
+      _persist();
       notifyListeners();
       final specs = effects[job.mode] ?? const <EffectSpec>[];
       final fx = specs.any((effect) => effect.enabled);
@@ -197,16 +229,23 @@ class FlowModel extends ChangeNotifier {
           plainName: plainName,
           specs: fx ? specs : const [],
         );
+        if (generation != _generation || _cancelRequested) break;
         if (saved == null) {
+          _persist();
           notifyListeners();
           continue;
         }
         jobs.markDone(job.mode, saved);
       }
+      _persist();
       notifyListeners();
     }
+    if (sourcePath != null) {
+      await session.end();
+    }
+    if (generation != _generation) return;
     busy = false;
-    if (jobs.jobs.any((job) => job.status == JobStatus.paused)) {
+    if (_cancelRequested || jobs.jobs.any((job) => job.status == JobStatus.paused)) {
       page = AppPage.creating;
     } else {
       page = AppPage.saved;
@@ -240,7 +279,13 @@ class FlowModel extends ChangeNotifier {
         ),
       ),
     );
-    final plain = await runner.run(command);
+    final plain = await _runEncode(command, plan, clip);
+    if (plain.cancelled) {
+      _cancelRequested = true;
+      jobs.pauseUnfinished();
+      banner = 'Paused — tap to continue';
+      return null;
+    }
     if (!plain.ok) {
       jobs.markFailed(plan.mode, plain.stderr.isEmpty ? 'Encode failed.' : plain.stderr);
       return null;
@@ -258,7 +303,7 @@ class FlowModel extends ChangeNotifier {
     if (!fxOn) return plainName;
     final fxName = frameFlowOutputName(_stem(selected), plan.mode, effects: true);
     final fxPath = joinPath(directory.path, fxName);
-    final fx = await runner.run(
+    final fx = await _runEncode(
       FfmpegCommand(
         inputPath: sourcePath,
         outputPath: fxPath,
@@ -267,7 +312,15 @@ class FlowModel extends ChangeNotifier {
         toneMap: toneMap,
         effectContext: command.effectContext,
       ),
+      plan,
+      clip,
     );
+    if (fx.cancelled) {
+      _cancelRequested = true;
+      jobs.pauseUnfinished();
+      banner = 'Paused — tap to continue';
+      return null;
+    }
     if (!fx.ok) {
       jobs.markFailed(plan.mode, 'The plain version was saved. Effects failed.');
       return null;
@@ -290,20 +343,120 @@ class FlowModel extends ChangeNotifier {
     _runJobs();
   }
 
-  void pause() {
+  Future<void> pause() async {
+    _cancelRequested = true;
+    _generation += 1;
+    await runner.cancel();
     jobs.pauseUnfinished();
     banner = 'Paused — tap to continue';
+    _persist();
+    await session.end();
     notifyListeners();
   }
 
-  void continueJobs() {
+  Future<void> continueJobs() {
+    _cancelRequested = false;
     for (final job in jobs.jobs) {
-      if (job.status == JobStatus.paused) job.status = JobStatus.queued;
+      if (job.status == JobStatus.paused) {
+        job.status = JobStatus.queued;
+        job.message = null;
+      }
     }
     banner = null;
     page = AppPage.creating;
     notifyListeners();
-    _runJobs();
+    return _runJobs();
+  }
+
+  Future<FfmpegRunResult> _runEncode(
+    FfmpegCommand command,
+    VersionPlan plan,
+    ClipProbe clip,
+  ) {
+    final expectedMs = ((plan.outputSeconds(clip) ?? 0) * 1000).round();
+    return runner.run(
+      commandForPlatform(command, currentEncodePlatform()),
+      expectedDuration: Duration(milliseconds: expectedMs),
+      onProgress: (fraction) {
+        jobs.setProgress(plan.mode, fraction);
+        final now = DateTime.now();
+        final last = _lastProgressNote;
+        if (last != null && now.difference(last) < const Duration(milliseconds: 200)) {
+          return;
+        }
+        _lastProgressNote = now;
+        final finished = jobs.jobs.where((job) => job.status == JobStatus.done).length;
+        session.update((finished + fraction) / jobs.jobs.length, plan.mode.title);
+        notifyListeners();
+      },
+    );
+  }
+
+  Future<void> makePreview() async {
+    final path = selected?.sample == true ? null : selected?.path;
+    if (path == null) {
+      banner = 'Preview needs a video from Photos or Files.';
+      notifyListeners();
+      return;
+    }
+    previewBusy = true;
+    notifyListeners();
+    final directory = Directory.systemTemp.createTempSync('frameflow-preview');
+    final output = joinPath(directory.path, 'preview.mp4');
+    final encoder = encodersFor(currentEncodePlatform()).h264;
+    final result = await runner.runArguments(
+      proxyArguments(inputPath: path, outputPath: output, videoEncoder: encoder),
+    );
+    previewBusy = false;
+    if (result.ok) {
+      previewPath = output;
+    } else {
+      banner = 'Preview could not be made.';
+    }
+    notifyListeners();
+  }
+
+  void _persist() {
+    final clip = selected;
+    final probed = probe;
+    final save = persist;
+    if (clip == null || probed == null || save == null) return;
+    try {
+      save(
+        DeriveCheckpoint(
+          jobs: jobs,
+          clipId: clip.id,
+          sourcePath: clip.path,
+          frameRate: probed.frameRate,
+          duration: clip.duration,
+          width: probed.width,
+          height: probed.height,
+          photosSlowMotion: probed.photosSlowMotion,
+          label: clip.label,
+          sample: clip.sample,
+        ),
+      );
+    } catch (_) {}
+  }
+
+  void _applyCheckpoint(DeriveCheckpoint checkpoint) {
+    final clip = checkpoint.toClip();
+    selected = clip;
+    probe = checkpoint.toProbe();
+    if (!recent.any((item) => item.id == clip.id)) recent.insert(0, clip);
+    for (final saved in checkpoint.jobs.jobs) {
+      final matches = jobs.jobs.where((job) => job.mode == saved.mode);
+      if (matches.isEmpty) continue;
+      final target = matches.first;
+      target.status = saved.status;
+      target.progress = saved.progress;
+      target.message = saved.message;
+      target.outputPath = saved.outputPath;
+    }
+    if (checkpoint.hasUnfinished) {
+      page = AppPage.creating;
+      banner = 'Paused — tap to continue';
+    }
   }
 
   void setEffect(DeriveMode mode, EffectSpec spec) {

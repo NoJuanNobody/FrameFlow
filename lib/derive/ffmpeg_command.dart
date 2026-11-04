@@ -16,6 +16,7 @@ class FfmpegCommand {
     this.effects = const [],
     this.effectContext = const EffectContext(outputFps: 30),
     this.videoEncoder = 'h264_videotoolbox',
+    this.hevcEncoder = 'hevc_videotoolbox',
     this.toneMap = false,
     this.hdrHevc = false,
     this.bitrate = '20M',
@@ -33,6 +34,9 @@ class FfmpegCommand {
 
   /// Hardware encoder. Never `libx264` in the app. Desktop demo may override.
   final String videoEncoder;
+
+  /// HDR encoder. iOS uses VideoToolbox. Android uses MediaCodec.
+  final String hevcEncoder;
 
   /// SDR tone-map (zscale + hable) in front of the version filter.
   final bool toneMap;
@@ -108,7 +112,7 @@ class FfmpegCommand {
     if (_useHdr) {
       args.addAll([
         '-c:v',
-        'hevc_videotoolbox',
+        hevcEncoder,
         '-profile:v',
         'main10',
         '-pix_fmt',
@@ -140,6 +144,32 @@ class FfmpegCommand {
 
   String get shellCommand =>
       ['ffmpeg', ...arguments.map(quoteShellArg)].join(' ');
+
+  FfmpegCommand copyWith({
+    String? inputPath,
+    String? outputPath,
+    SamplingPlan? plan,
+    List<EffectSpec>? effects,
+    EffectContext? effectContext,
+    String? videoEncoder,
+    String? hevcEncoder,
+    bool? toneMap,
+    bool? hdrHevc,
+    String? bitrate,
+  }) {
+    return FfmpegCommand(
+      inputPath: inputPath ?? this.inputPath,
+      outputPath: outputPath ?? this.outputPath,
+      plan: plan ?? this.plan,
+      effects: effects ?? this.effects,
+      effectContext: effectContext ?? this.effectContext,
+      videoEncoder: videoEncoder ?? this.videoEncoder,
+      hevcEncoder: hevcEncoder ?? this.hevcEncoder,
+      toneMap: toneMap ?? this.toneMap,
+      hdrHevc: hdrHevc ?? this.hdrHevc,
+      bitrate: bitrate ?? this.bitrate,
+    );
+  }
 }
 
 /// Reduced `source/output` for a `setpts=PTS*` expression. 240 and 30 become `8`.
@@ -174,9 +204,6 @@ int shutterBlendFrames(int sourceFps) {
   final frames = roundedDiv(sourceFps, 48);
   return frames < 1 ? 1 : frames;
 }
-
-/// Lower-bitrate retry of the same hardware encoder. Never introduces libx264.
-String fallbackEncoder(String encoder) => encoder;
 
 String derivedFileName(String inputPath, DeriveMode mode) {
   final name = inputPath.split(RegExp(r'[\\/]')).last;

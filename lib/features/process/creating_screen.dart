@@ -68,6 +68,29 @@ class CreatingScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (flow.banner != null) ...[
+                  const SizedBox(height: 10),
+                  Text(flow.banner!, style: const TextStyle(color: FrameFlowTheme.muted)),
+                ],
+                if (flow.jobs.paused) ...[
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 56,
+                    width: double.infinity,
+                    child: FilledButton(
+                      key: const Key('continue-jobs'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: FrameFlowTheme.accent,
+                        shape: const StadiumBorder(),
+                      ),
+                      onPressed: () => ref.read(flowProvider).continueJobs(),
+                      child: const Text(
+                        'Paused — tap to continue',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ],
                 if (flow.tier?.warning != null) ...[
                   const SizedBox(height: 10),
                   Text(flow.tier!.warning!, style: const TextStyle(color: FrameFlowTheme.muted)),

@@ -52,7 +52,19 @@ class JobQueue {
   void markRunning(DeriveMode mode) {
     final job = _job(mode);
     job.status = JobStatus.running;
-    job.progress = 0.15;
+    job.progress = 0;
+    job.message = null;
+  }
+
+  void setProgress(DeriveMode mode, double value) {
+    final job = _job(mode);
+    if (value < 0) {
+      job.progress = 0;
+    } else if (value > 1) {
+      job.progress = 1;
+    } else {
+      job.progress = value;
+    }
   }
 
   void markDone(DeriveMode mode, String? path) {
@@ -87,7 +99,7 @@ class JobQueue {
   });
 
   factory JobQueue.decode(String raw) {
-    final json = jsonDecode(raw) as Map<String, Object?>;
+    final json = Map<String, Object?>.from(jsonDecode(raw) as Map);
     return JobQueue(
       jobs: [
         for (final item in json['jobs'] as List)
@@ -99,4 +111,17 @@ class JobQueue {
   Future<void> save(File file) => file.writeAsString(toJsonString());
 
   VersionJob _job(DeriveMode mode) => jobs.firstWhere((job) => job.mode == mode);
+}
+
+/// After the process is killed, finished versions stay finished. Anything
+/// still queued or running comes back paused so the person can tap to continue.
+JobQueue resumeAfterInterruption(JobQueue saved) {
+  final restored = JobQueue.decode(saved.toJsonString());
+  for (final job in restored.jobs) {
+    if (job.status == JobStatus.running || job.status == JobStatus.queued) {
+      job.status = JobStatus.paused;
+      job.message = 'Paused — tap to continue';
+    }
+  }
+  return restored;
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import 'proxy_preview.dart';
 import '../../derive/edit_graph.dart';
 import '../../state/flow_model.dart';
 import '../voice/voice_sheet.dart';
@@ -76,7 +77,17 @@ class EditScreen extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(18),
               ),
               alignment: Alignment.center,
-              child: const Icon(Icons.play_arrow, size: 64, color: Colors.white),
+              child: flow.previewPath != null
+                  ? ProxyPreview(path: flow.previewPath!)
+                  : IconButton(
+                      key: const Key('play-preview'),
+                      tooltip: 'Play preview',
+                      onPressed: flow.previewBusy ? null : () => flow.makePreview(),
+                      icon: Text(
+                        flow.previewBusy ? 'Making preview…' : 'Preview',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
