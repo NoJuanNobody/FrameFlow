@@ -1,0 +1,7890 @@
+[
+ {
+  "command": "frame.create",
+  "params": {
+   "x": 0,
+   "y": 0,
+   "width": 393,
+   "height": 852,
+   "name": "FrameFlow - Pick a video",
+   "props": {
+    "fill": "#121214",
+    "clip": true
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 24,
+   "y": 60,
+   "width": 345,
+   "name": "App Title",
+   "text": "FrameFlow",
+   "props": {
+    "fontSize": 30,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 24,
+   "y": 102,
+   "width": 345,
+   "name": "Tagline",
+   "text": "Turn one video into four",
+   "props": {
+    "fontSize": 15,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 2,
+   "x": 24,
+   "y": 146,
+   "width": 345,
+   "height": 60,
+   "name": "Choose from Photos Button",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 30
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 24,
+   "y": 164,
+   "width": 345,
+   "name": "Choose from Photos Label",
+   "text": "Choose from Photos",
+   "props": {
+    "fontSize": 18,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 24,
+   "y": 234,
+   "width": 345,
+   "name": "Recent Label",
+   "text": "Recent videos",
+   "props": {
+    "fontSize": 14,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 2,
+   "x": 24.0,
+   "y": 264,
+   "width": 166.5,
+   "height": 118,
+   "name": "Video 1 Thumbnail",
+   "props": {
+    "fill": "#2E2E34",
+    "cornerRadius": 14,
+    "stroke": "#E5302A",
+    "strokeWeight": 3,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 2,
+   "x": 34.0,
+   "y": 274,
+   "width": 58,
+   "height": 20,
+   "name": "Video 1 FPS Badge",
+   "props": {
+    "fill": "#000000",
+    "opacity": 0.6,
+    "cornerRadius": 10
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 34.0,
+   "y": 277,
+   "width": 58,
+   "name": "Video 1 FPS Label",
+   "text": "240 fps",
+   "props": {
+    "fontSize": 11,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 120.0,
+   "y": 356,
+   "width": 60,
+   "name": "Video 1 Duration",
+   "text": "0:12",
+   "props": {
+    "fontSize": 12,
+    "fill": "#FFFFFF",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 2,
+   "x": 202.5,
+   "y": 264,
+   "width": 166.5,
+   "height": 118,
+   "name": "Video 2 Thumbnail",
+   "props": {
+    "fill": "#2E2E34",
+    "cornerRadius": 14,
+    "stroke": "#2E2E34",
+    "strokeWeight": 3,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 298.5,
+   "y": 356,
+   "width": 60,
+   "name": "Video 2 Duration",
+   "text": "0:31",
+   "props": {
+    "fontSize": 12,
+    "fill": "#FFFFFF",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 2,
+   "x": 24.0,
+   "y": 394,
+   "width": 166.5,
+   "height": 118,
+   "name": "Video 3 Thumbnail",
+   "props": {
+    "fill": "#2E2E34",
+    "cornerRadius": 14,
+    "stroke": "#2E2E34",
+    "strokeWeight": 3,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 2,
+   "x": 34.0,
+   "y": 404,
+   "width": 58,
+   "height": 20,
+   "name": "Video 3 FPS Badge",
+   "props": {
+    "fill": "#000000",
+    "opacity": 0.6,
+    "cornerRadius": 10
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 34.0,
+   "y": 407,
+   "width": 58,
+   "name": "Video 3 FPS Label",
+   "text": "120 fps",
+   "props": {
+    "fontSize": 11,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 120.0,
+   "y": 486,
+   "width": 60,
+   "name": "Video 3 Duration",
+   "text": "0:08",
+   "props": {
+    "fontSize": 12,
+    "fill": "#FFFFFF",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 2,
+   "x": 202.5,
+   "y": 394,
+   "width": 166.5,
+   "height": 118,
+   "name": "Video 4 Thumbnail",
+   "props": {
+    "fill": "#2E2E34",
+    "cornerRadius": 14,
+    "stroke": "#2E2E34",
+    "strokeWeight": 3,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 298.5,
+   "y": 486,
+   "width": 60,
+   "name": "Video 4 Duration",
+   "text": "1:04",
+   "props": {
+    "fontSize": 12,
+    "fill": "#FFFFFF",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 2,
+   "x": 24.0,
+   "y": 524,
+   "width": 166.5,
+   "height": 118,
+   "name": "Video 5 Thumbnail",
+   "props": {
+    "fill": "#2E2E34",
+    "cornerRadius": 14,
+    "stroke": "#2E2E34",
+    "strokeWeight": 3,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 2,
+   "x": 34.0,
+   "y": 534,
+   "width": 58,
+   "height": 20,
+   "name": "Video 5 FPS Badge",
+   "props": {
+    "fill": "#000000",
+    "opacity": 0.6,
+    "cornerRadius": 10
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 34.0,
+   "y": 537,
+   "width": 58,
+   "name": "Video 5 FPS Label",
+   "text": "240 fps",
+   "props": {
+    "fontSize": 11,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 120.0,
+   "y": 616,
+   "width": 60,
+   "name": "Video 5 Duration",
+   "text": "0:19",
+   "props": {
+    "fontSize": 12,
+    "fill": "#FFFFFF",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 2,
+   "x": 202.5,
+   "y": 524,
+   "width": 166.5,
+   "height": 118,
+   "name": "Video 6 Thumbnail",
+   "props": {
+    "fill": "#2E2E34",
+    "cornerRadius": 14,
+    "stroke": "#2E2E34",
+    "strokeWeight": 3,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 298.5,
+   "y": 616,
+   "width": 60,
+   "name": "Video 6 Duration",
+   "text": "0:45",
+   "props": {
+    "fontSize": 12,
+    "fill": "#FFFFFF",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 2,
+   "x": 156.5,
+   "y": 274,
+   "width": 24,
+   "height": 24,
+   "name": "Selected Circle",
+   "props": {
+    "fill": "#E5302A"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 2,
+   "x": 162.5,
+   "y": 281.2857142857143,
+   "width": 12.0,
+   "height": 9.428571428571429,
+   "name": "Selected Mark",
+   "path": "M 0 6 L 5 11 L 14 0",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.571428571428571,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 2,
+   "x": 24,
+   "y": 664,
+   "width": 345,
+   "name": "HFR Hint",
+   "text": "High-frame-rate videos give the smoothest slow motion",
+   "props": {
+    "fontSize": 12,
+    "fill": "#6E6E76",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "frame.create",
+  "params": {
+   "x": 473,
+   "y": 0,
+   "width": 393,
+   "height": 852,
+   "name": "FrameFlow - Creating",
+   "props": {
+    "fill": "#121214",
+    "clip": true
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 24,
+   "y": 60,
+   "width": 345,
+   "name": "Title",
+   "text": "Creating versions",
+   "props": {
+    "fontSize": 26,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 29,
+   "x": 24,
+   "y": 112,
+   "width": 345,
+   "height": 80,
+   "name": "Source Card",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 16
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 29,
+   "x": 36,
+   "y": 124,
+   "width": 56,
+   "height": 56,
+   "name": "Source Thumbnail",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 10
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 106,
+   "y": 132,
+   "width": 250,
+   "name": "Source Label",
+   "text": "Source \u00b7 240 fps \u00b7 00:12",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 106,
+   "y": 156,
+   "width": 250,
+   "name": "Source Sub",
+   "text": "2,880 frames \u00b7 1080p",
+   "props": {
+    "fontSize": 13,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 29,
+   "x": 24,
+   "y": 216,
+   "width": 345,
+   "height": 96,
+   "name": "Slow Motion Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "stroke": "#2C2C32",
+    "strokeWeight": 1.5,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 44,
+   "y": 238,
+   "width": 240,
+   "name": "Slow Motion Title",
+   "text": "Slow Motion",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 44,
+   "y": 266,
+   "width": 240,
+   "name": "Slow Motion Detail",
+   "text": "8x \u00b7 every frame",
+   "props": {
+    "fontSize": 13,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 29,
+   "x": 321,
+   "y": 250,
+   "width": 28,
+   "height": 28,
+   "name": "Slow Motion Check Circle",
+   "props": {
+    "fill": "#E5302A"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 29,
+   "x": 328.0,
+   "y": 258.5,
+   "width": 14.0,
+   "height": 11.0,
+   "name": "Slow Motion Check Mark",
+   "path": "M 0 6 L 5 11 L 14 0",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 3.0,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 29,
+   "x": 24,
+   "y": 326,
+   "width": 345,
+   "height": 96,
+   "name": "Normal Speed Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "stroke": "#E5302A",
+    "strokeWeight": 1.5,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 44,
+   "y": 348,
+   "width": 240,
+   "name": "Normal Speed Title",
+   "text": "Normal Speed",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 44,
+   "y": 376,
+   "width": 240,
+   "name": "Normal Speed Detail",
+   "text": "30 fps \u00b7 every 8th frame",
+   "props": {
+    "fontSize": 13,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 289,
+   "y": 350,
+   "width": 60,
+   "name": "Normal Speed Percent",
+   "text": "62%",
+   "props": {
+    "fontSize": 15,
+    "fill": "#E5302A",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 29,
+   "x": 44,
+   "y": 402,
+   "width": 305,
+   "height": 6,
+   "name": "Normal Speed Progress Track",
+   "props": {
+    "fill": "#2C2C32",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 29,
+   "x": 44,
+   "y": 402,
+   "width": 189,
+   "height": 6,
+   "name": "Normal Speed Progress Fill",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 29,
+   "x": 24,
+   "y": 436,
+   "width": 345,
+   "height": 96,
+   "name": "Time-lapse Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "stroke": "#2C2C32",
+    "strokeWeight": 1.5,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 44,
+   "y": 458,
+   "width": 240,
+   "name": "Time-lapse Title",
+   "text": "Time-lapse",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.6,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 44,
+   "y": 486,
+   "width": 240,
+   "name": "Time-lapse Detail",
+   "text": "1 frame/sec",
+   "props": {
+    "fontSize": 13,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 269,
+   "y": 474,
+   "width": 80,
+   "name": "Time-lapse Status",
+   "text": "Queued",
+   "props": {
+    "fontSize": 13,
+    "fill": "#6E6E76",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 29,
+   "x": 24,
+   "y": 546,
+   "width": 345,
+   "height": 96,
+   "name": "Cinematic Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "stroke": "#2C2C32",
+    "strokeWeight": 1.5,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 44,
+   "y": 568,
+   "width": 240,
+   "name": "Cinematic Title",
+   "text": "Cinematic",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.6,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 44,
+   "y": 596,
+   "width": 240,
+   "name": "Cinematic Detail",
+   "text": "24 fps \u00b7 motion blur",
+   "props": {
+    "fontSize": 13,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 269,
+   "y": 584,
+   "width": 80,
+   "name": "Cinematic Status",
+   "text": "Queued",
+   "props": {
+    "fontSize": 13,
+    "fill": "#6E6E76",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 29,
+   "x": 24,
+   "y": 676,
+   "width": 345,
+   "name": "Sampling Note",
+   "text": "Extracting frames from your video\u2026",
+   "props": {
+    "fontSize": 13,
+    "fill": "#8E8E96",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "frame.create",
+  "params": {
+   "x": 946,
+   "y": 0,
+   "width": 393,
+   "height": 852,
+   "name": "FrameFlow - Saved",
+   "props": {
+    "fill": "#121214",
+    "clip": true
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 55,
+   "x": 164,
+   "y": 84,
+   "width": 64,
+   "height": 64,
+   "name": "Saved Hero Circle",
+   "props": {
+    "fill": "#E5302A"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 55,
+   "x": 180.0,
+   "y": 103.42857142857143,
+   "width": 32.0,
+   "height": 25.142857142857142,
+   "name": "Saved Hero Mark",
+   "path": "M 0 6 L 5 11 L 14 0",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 6.857142857142857,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 55,
+   "x": 24,
+   "y": 166,
+   "width": 345,
+   "name": "Title",
+   "text": "Saved to Camera Roll",
+   "props": {
+    "fontSize": 26,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 55,
+   "x": 24,
+   "y": 204,
+   "width": 345,
+   "name": "Subtitle",
+   "text": "4 versions made from your video",
+   "props": {
+    "fontSize": 14,
+    "fill": "#8E8E96",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 55,
+   "x": 24,
+   "y": 256,
+   "width": 345,
+   "height": 64,
+   "name": "Slow Motion Row",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 16
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 55,
+   "x": 44,
+   "y": 268,
+   "width": 240,
+   "name": "Slow Motion Title",
+   "text": "Slow Motion",
+   "props": {
+    "fontSize": 17,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 55,
+   "x": 44,
+   "y": 292,
+   "width": 240,
+   "name": "Slow Motion Detail",
+   "text": "8x \u00b7 every frame",
+   "props": {
+    "fontSize": 12,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 55,
+   "x": 325,
+   "y": 274,
+   "width": 28,
+   "height": 28,
+   "name": "Slow Motion Check Circle",
+   "props": {
+    "fill": "#E5302A"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 55,
+   "x": 332.0,
+   "y": 282.5,
+   "width": 14.0,
+   "height": 11.0,
+   "name": "Slow Motion Check Mark",
+   "path": "M 0 6 L 5 11 L 14 0",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 3.0,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 55,
+   "x": 24,
+   "y": 332,
+   "width": 345,
+   "height": 64,
+   "name": "Normal Speed Row",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 16
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 55,
+   "x": 44,
+   "y": 344,
+   "width": 240,
+   "name": "Normal Speed Title",
+   "text": "Normal Speed",
+   "props": {
+    "fontSize": 17,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 55,
+   "x": 44,
+   "y": 368,
+   "width": 240,
+   "name": "Normal Speed Detail",
+   "text": "30 fps \u00b7 every 8th frame",
+   "props": {
+    "fontSize": 12,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 55,
+   "x": 325,
+   "y": 350,
+   "width": 28,
+   "height": 28,
+   "name": "Normal Speed Check Circle",
+   "props": {
+    "fill": "#E5302A"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 55,
+   "x": 332.0,
+   "y": 358.5,
+   "width": 14.0,
+   "height": 11.0,
+   "name": "Normal Speed Check Mark",
+   "path": "M 0 6 L 5 11 L 14 0",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 3.0,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 55,
+   "x": 24,
+   "y": 408,
+   "width": 345,
+   "height": 64,
+   "name": "Time-lapse Row",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 16
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 55,
+   "x": 44,
+   "y": 420,
+   "width": 240,
+   "name": "Time-lapse Title",
+   "text": "Time-lapse",
+   "props": {
+    "fontSize": 17,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 55,
+   "x": 44,
+   "y": 444,
+   "width": 240,
+   "name": "Time-lapse Detail",
+   "text": "1 frame/sec",
+   "props": {
+    "fontSize": 12,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 55,
+   "x": 325,
+   "y": 426,
+   "width": 28,
+   "height": 28,
+   "name": "Time-lapse Check Circle",
+   "props": {
+    "fill": "#E5302A"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 55,
+   "x": 332.0,
+   "y": 434.5,
+   "width": 14.0,
+   "height": 11.0,
+   "name": "Time-lapse Check Mark",
+   "path": "M 0 6 L 5 11 L 14 0",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 3.0,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 55,
+   "x": 24,
+   "y": 484,
+   "width": 345,
+   "height": 64,
+   "name": "Cinematic Row",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 16
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 55,
+   "x": 44,
+   "y": 496,
+   "width": 240,
+   "name": "Cinematic Title",
+   "text": "Cinematic",
+   "props": {
+    "fontSize": 17,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 55,
+   "x": 44,
+   "y": 520,
+   "width": 240,
+   "name": "Cinematic Detail",
+   "text": "24 fps \u00b7 motion blur",
+   "props": {
+    "fontSize": 12,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 55,
+   "x": 325,
+   "y": 502,
+   "width": 28,
+   "height": 28,
+   "name": "Cinematic Check Circle",
+   "props": {
+    "fill": "#E5302A"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 55,
+   "x": 332.0,
+   "y": 510.5,
+   "width": 14.0,
+   "height": 11.0,
+   "name": "Cinematic Check Mark",
+   "path": "M 0 6 L 5 11 L 14 0",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 3.0,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 55,
+   "x": 24,
+   "y": 672,
+   "width": 345,
+   "height": 60,
+   "name": "Choose Another Video Button",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 30
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 55,
+   "x": 24,
+   "y": 690,
+   "width": 345,
+   "name": "Choose Another Video Label",
+   "text": "Choose Another Video",
+   "props": {
+    "fontSize": 18,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 55,
+   "x": 24,
+   "y": 746,
+   "width": 345,
+   "height": 52,
+   "name": "View in Photos Button",
+   "props": {
+    "fills": [],
+    "cornerRadius": 26,
+    "stroke": "#FFFFFF",
+    "strokeWeight": 1.5,
+    "strokeAlign": "inside",
+    "opacity": 0.9
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 55,
+   "x": 24,
+   "y": 761,
+   "width": 345,
+   "name": "View in Photos Label",
+   "text": "View in Photos",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "frame.create",
+  "params": {
+   "x": 0,
+   "y": 1000,
+   "width": 393,
+   "height": 852,
+   "name": "FrameFlow - Effects Lens",
+   "props": {
+    "fill": "#121214",
+    "clip": true
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 24,
+   "y": 60,
+   "width": 345,
+   "name": "BG Title",
+   "text": "Creating versions",
+   "props": {
+    "fontSize": 26,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.35,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 24,
+   "y": 112,
+   "width": 345,
+   "height": 96,
+   "name": "Slow Motion BG Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "opacity": 0.35
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 44,
+   "y": 134,
+   "width": 240,
+   "name": "Slow Motion BG Title",
+   "text": "Slow Motion",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.3,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 24,
+   "y": 222,
+   "width": 345,
+   "height": 96,
+   "name": "Normal Speed BG Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "opacity": 0.35
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 44,
+   "y": 244,
+   "width": 240,
+   "name": "Normal Speed BG Title",
+   "text": "Normal Speed",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.3,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 24,
+   "y": 332,
+   "width": 345,
+   "height": 96,
+   "name": "Time-lapse BG Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "opacity": 0.35
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 44,
+   "y": 354,
+   "width": 240,
+   "name": "Time-lapse BG Title",
+   "text": "Time-lapse",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.3,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 24,
+   "y": 442,
+   "width": 345,
+   "height": 96,
+   "name": "Cinematic BG Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "opacity": 0.35
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 44,
+   "y": 464,
+   "width": 240,
+   "name": "Cinematic BG Title",
+   "text": "Cinematic",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.3,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 0,
+   "y": 0,
+   "width": 393,
+   "height": 852,
+   "name": "Scrim",
+   "props": {
+    "fill": "#000000",
+    "cornerRadius": 0,
+    "opacity": 0.55
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 0,
+   "y": 180,
+   "width": 393,
+   "height": 712,
+   "name": "Sheet",
+   "props": {
+    "fill": "#18181B",
+    "cornerRadius": 28
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 176,
+   "y": 190,
+   "width": 41,
+   "height": 5,
+   "name": "Sheet Handle",
+   "props": {
+    "fill": "#4A4A52",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 24,
+   "y": 210,
+   "width": 290,
+   "name": "Sheet Title",
+   "text": "Slow Motion \u00b7 Effects",
+   "props": {
+    "fontSize": 22,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 84,
+   "x": 333,
+   "y": 208,
+   "width": 36,
+   "height": 36,
+   "name": "Close Button",
+   "props": {
+    "fill": "#2A2A2E"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 84,
+   "x": 345,
+   "y": 220,
+   "width": 12,
+   "height": 12,
+   "name": "Close X",
+   "path": "M 0 0 L 12 12 M 12 0 L 0 12",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 24,
+   "y": 258,
+   "width": 345,
+   "height": 48,
+   "name": "Tabs",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 24
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 28.0,
+   "y": 262,
+   "width": 110,
+   "height": 40,
+   "name": "Lens Tab Active",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 20
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 28.0,
+   "y": 272,
+   "width": 110,
+   "name": "Lens Tab",
+   "text": "Lens",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 141.7,
+   "y": 272,
+   "width": 110,
+   "name": "Time Tab",
+   "text": "Time",
+   "props": {
+    "fontSize": 16,
+    "fill": "#8E8E96",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 255.4,
+   "y": 272,
+   "width": 110,
+   "name": "Light Tab",
+   "text": "Light",
+   "props": {
+    "fontSize": 16,
+    "fill": "#8E8E96",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 24,
+   "y": 318,
+   "width": 345,
+   "height": 346,
+   "name": "Lens Grid Area",
+   "props": {
+    "fill": "#121214",
+    "cornerRadius": 0,
+    "opacity": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 24,
+   "y": 322,
+   "width": 107,
+   "height": 56,
+   "name": "Fisheye Toggle",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 34,
+   "y": 329,
+   "width": 88,
+   "name": "Fisheye Name",
+   "text": "Fisheye",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 84,
+   "x": 105,
+   "y": 354,
+   "width": 18,
+   "height": 18,
+   "name": "Fisheye On Circle",
+   "props": {
+    "fill": "#E5302A"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 84,
+   "x": 109.5,
+   "y": 359.4642857142857,
+   "width": 9.0,
+   "height": 7.071428571428572,
+   "name": "Fisheye On Mark",
+   "path": "M 0 6 L 5 11 L 14 0",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.5,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 143,
+   "y": 322,
+   "width": 107,
+   "height": 56,
+   "name": "Vignette Toggle",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 153,
+   "y": 329,
+   "width": 88,
+   "name": "Vignette Name",
+   "text": "Vignette",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 84,
+   "x": 224,
+   "y": 354,
+   "width": 18,
+   "height": 18,
+   "name": "Vignette On Circle",
+   "props": {
+    "fill": "#E5302A"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 84,
+   "x": 228.5,
+   "y": 359.4642857142857,
+   "width": 9.0,
+   "height": 7.071428571428572,
+   "name": "Vignette On Mark",
+   "path": "M 0 6 L 5 11 L 14 0",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.5,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 262,
+   "y": 322,
+   "width": 107,
+   "height": 56,
+   "name": "Film grain Toggle",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 272,
+   "y": 329,
+   "width": 88,
+   "name": "Film grain Name",
+   "text": "Film grain",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 84,
+   "x": 343,
+   "y": 354,
+   "width": 18,
+   "height": 18,
+   "name": "Film grain On Circle",
+   "props": {
+    "fill": "#E5302A"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 84,
+   "x": 347.5,
+   "y": 359.4642857142857,
+   "width": 9.0,
+   "height": 7.071428571428572,
+   "name": "Film grain On Mark",
+   "path": "M 0 6 L 5 11 L 14 0",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.5,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 24,
+   "y": 384,
+   "width": 107,
+   "height": 56,
+   "name": "Color fringe Toggle",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 34,
+   "y": 391,
+   "width": 88,
+   "name": "Color fringe Name",
+   "text": "Color fringe",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 143,
+   "y": 384,
+   "width": 107,
+   "height": 56,
+   "name": "Bloom Toggle",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 14,
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.5,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 153,
+   "y": 391,
+   "width": 88,
+   "name": "Bloom Name",
+   "text": "Bloom",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 84,
+   "x": 224,
+   "y": 416,
+   "width": 18,
+   "height": 18,
+   "name": "Bloom On Circle",
+   "props": {
+    "fill": "#E5302A"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 84,
+   "x": 228.5,
+   "y": 421.4642857142857,
+   "width": 9.0,
+   "height": 7.071428571428572,
+   "name": "Bloom On Mark",
+   "path": "M 0 6 L 5 11 L 14 0",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.5,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 262,
+   "y": 384,
+   "width": 107,
+   "height": 56,
+   "name": "Halation Toggle",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 272,
+   "y": 391,
+   "width": 88,
+   "name": "Halation Name",
+   "text": "Halation",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 24,
+   "y": 446,
+   "width": 107,
+   "height": 56,
+   "name": "Tilt-shift Toggle",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 34,
+   "y": 453,
+   "width": 88,
+   "name": "Tilt-shift Name",
+   "text": "Tilt-shift",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 143,
+   "y": 446,
+   "width": 107,
+   "height": 56,
+   "name": "Anamorphic Toggle",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 153,
+   "y": 453,
+   "width": 88,
+   "name": "Anamorphic Name",
+   "text": "Anamorphic",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 262,
+   "y": 446,
+   "width": 107,
+   "height": 56,
+   "name": "Barrel warp Toggle",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 272,
+   "y": 453,
+   "width": 88,
+   "name": "Barrel warp Name",
+   "text": "Barrel warp",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 24,
+   "y": 508,
+   "width": 107,
+   "height": 56,
+   "name": "Light leaks Toggle",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 34,
+   "y": 515,
+   "width": 88,
+   "name": "Light leaks Name",
+   "text": "Light leaks",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 143,
+   "y": 508,
+   "width": 107,
+   "height": 56,
+   "name": "Lens flare Toggle",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 153,
+   "y": 515,
+   "width": 88,
+   "name": "Lens flare Name",
+   "text": "Lens flare",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 153,
+   "y": 538,
+   "width": 38,
+   "height": 16,
+   "name": "Lens flare Slow Tag",
+   "props": {
+    "fill": "#000000",
+    "cornerRadius": 8,
+    "opacity": 0.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 153,
+   "y": 540,
+   "width": 38,
+   "name": "Lens flare Slow Label",
+   "text": "Slow",
+   "props": {
+    "fontSize": 10,
+    "fill": "#FFB020",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 262,
+   "y": 508,
+   "width": 107,
+   "height": 56,
+   "name": "Motion blur Toggle",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 272,
+   "y": 515,
+   "width": 88,
+   "name": "Motion blur Name",
+   "text": "Motion blur",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 24,
+   "y": 570,
+   "width": 107,
+   "height": 56,
+   "name": "Soft edges Toggle",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 34,
+   "y": 577,
+   "width": 88,
+   "name": "Soft edges Name",
+   "text": "Soft edges",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 143,
+   "y": 570,
+   "width": 107,
+   "height": 56,
+   "name": "Background blur Toggle",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 153,
+   "y": 577,
+   "width": 88,
+   "name": "Background blur Name",
+   "text": "Background blur",
+   "props": {
+    "fontSize": 13,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 153,
+   "y": 608,
+   "width": 38,
+   "height": 16,
+   "name": "Background blur Slow Tag",
+   "props": {
+    "fill": "#000000",
+    "cornerRadius": 8,
+    "opacity": 0.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 153,
+   "y": 610,
+   "width": 38,
+   "name": "Background blur Slow Label",
+   "text": "Slow",
+   "props": {
+    "fontSize": 10,
+    "fill": "#FFB020",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 24,
+   "y": 642,
+   "width": 200,
+   "name": "Bloom strength Label",
+   "text": "Bloom strength",
+   "props": {
+    "fontSize": 15,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 289,
+   "y": 642,
+   "width": 80,
+   "name": "Bloom strength Value",
+   "text": "70%",
+   "props": {
+    "fontSize": 15,
+    "fill": "#8E8E96",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 24,
+   "y": 672,
+   "width": 345,
+   "height": 6,
+   "name": "Bloom strength Track",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 196.5,
+   "y": 672,
+   "width": 68.99999999999999,
+   "height": 6,
+   "name": "Bloom strength Fill",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 195.5,
+   "y": 669,
+   "width": 2,
+   "height": 12,
+   "name": "Bloom strength Center",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 84,
+   "x": 254.5,
+   "y": 664,
+   "width": 22,
+   "height": 22,
+   "name": "Bloom strength Knob",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 24,
+   "y": 704,
+   "width": 130,
+   "height": 56,
+   "name": "Save preset Button",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 28.0,
+    "stroke": "#FFFFFF",
+    "strokeWeight": 1.5,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 24,
+   "y": 722.0,
+   "width": 130,
+   "name": "Save preset Label",
+   "text": "Save preset",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 84,
+   "x": 166,
+   "y": 704,
+   "width": 203,
+   "height": 56,
+   "name": "Apply Button",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 28.0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 84,
+   "x": 166,
+   "y": 720.75,
+   "width": 203,
+   "name": "Apply Label",
+   "text": "Apply",
+   "props": {
+    "fontSize": 18,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "frame.create",
+  "params": {
+   "x": 473,
+   "y": 1000,
+   "width": 393,
+   "height": 852,
+   "name": "FrameFlow - Effects Time",
+   "props": {
+    "fill": "#121214",
+    "clip": true
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 24,
+   "y": 60,
+   "width": 345,
+   "name": "BG Title",
+   "text": "Creating versions",
+   "props": {
+    "fontSize": 26,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.35,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 24,
+   "y": 112,
+   "width": 345,
+   "height": 96,
+   "name": "Slow Motion BG Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "opacity": 0.35
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 44,
+   "y": 134,
+   "width": 240,
+   "name": "Slow Motion BG Title",
+   "text": "Slow Motion",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.3,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 24,
+   "y": 222,
+   "width": 345,
+   "height": 96,
+   "name": "Normal Speed BG Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "opacity": 0.35
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 44,
+   "y": 244,
+   "width": 240,
+   "name": "Normal Speed BG Title",
+   "text": "Normal Speed",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.3,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 24,
+   "y": 332,
+   "width": 345,
+   "height": 96,
+   "name": "Time-lapse BG Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "opacity": 0.35
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 44,
+   "y": 354,
+   "width": 240,
+   "name": "Time-lapse BG Title",
+   "text": "Time-lapse",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.3,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 24,
+   "y": 442,
+   "width": 345,
+   "height": 96,
+   "name": "Cinematic BG Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "opacity": 0.35
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 44,
+   "y": 464,
+   "width": 240,
+   "name": "Cinematic BG Title",
+   "text": "Cinematic",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.3,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 0,
+   "y": 0,
+   "width": 393,
+   "height": 852,
+   "name": "Scrim",
+   "props": {
+    "fill": "#000000",
+    "cornerRadius": 0,
+    "opacity": 0.55
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 0,
+   "y": 180,
+   "width": 393,
+   "height": 712,
+   "name": "Sheet",
+   "props": {
+    "fill": "#18181B",
+    "cornerRadius": 28
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 176,
+   "y": 190,
+   "width": 41,
+   "height": 5,
+   "name": "Sheet Handle",
+   "props": {
+    "fill": "#4A4A52",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 24,
+   "y": 210,
+   "width": 290,
+   "name": "Sheet Title",
+   "text": "Slow Motion \u00b7 Effects",
+   "props": {
+    "fontSize": 22,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 156,
+   "x": 333,
+   "y": 208,
+   "width": 36,
+   "height": 36,
+   "name": "Close Button",
+   "props": {
+    "fill": "#2A2A2E"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 156,
+   "x": 345,
+   "y": 220,
+   "width": 12,
+   "height": 12,
+   "name": "Close X",
+   "path": "M 0 0 L 12 12 M 12 0 L 0 12",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 24,
+   "y": 258,
+   "width": 345,
+   "height": 48,
+   "name": "Tabs",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 24
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 28.0,
+   "y": 272,
+   "width": 110,
+   "name": "Lens Tab",
+   "text": "Lens",
+   "props": {
+    "fontSize": 16,
+    "fill": "#8E8E96",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 141.7,
+   "y": 262,
+   "width": 110,
+   "height": 40,
+   "name": "Time Tab Active",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 20
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 141.7,
+   "y": 272,
+   "width": 110,
+   "name": "Time Tab",
+   "text": "Time",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 255.4,
+   "y": 272,
+   "width": 110,
+   "name": "Light Tab",
+   "text": "Light",
+   "props": {
+    "fontSize": 16,
+    "fill": "#8E8E96",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 24.0,
+   "y": 322,
+   "width": 168.5,
+   "height": 62,
+   "name": "Slow down Segment",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 18
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 24.0,
+   "y": 342,
+   "width": 168.5,
+   "name": "Slow down Segment Label",
+   "text": "Slow down",
+   "props": {
+    "fontSize": 17,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 200.5,
+   "y": 322,
+   "width": 168.5,
+   "height": 62,
+   "name": "Speed up Segment",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 18
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 200.5,
+   "y": 342,
+   "width": 168.5,
+   "name": "Speed up Segment Label",
+   "text": "Speed up",
+   "props": {
+    "fontSize": 17,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 24.0,
+   "y": 394,
+   "width": 168.5,
+   "height": 62,
+   "name": "Stretch Segment",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 18
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 24.0,
+   "y": 414,
+   "width": 168.5,
+   "name": "Stretch Segment Label",
+   "text": "Stretch",
+   "props": {
+    "fontSize": 17,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 200.5,
+   "y": 394,
+   "width": 168.5,
+   "height": 62,
+   "name": "Reverse Segment",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 18
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 200.5,
+   "y": 414,
+   "width": 168.5,
+   "name": "Reverse Segment Label",
+   "text": "Reverse",
+   "props": {
+    "fontSize": 17,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 24,
+   "y": 472,
+   "width": 200,
+   "name": "Speed Label",
+   "text": "Speed",
+   "props": {
+    "fontSize": 15,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 289,
+   "y": 472,
+   "width": 80,
+   "name": "Speed Value",
+   "text": "0.5x",
+   "props": {
+    "fontSize": 15,
+    "fill": "#8E8E96",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 24,
+   "y": 502,
+   "width": 345,
+   "height": 6,
+   "name": "Speed Track",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 137.85000000000002,
+   "y": 502,
+   "width": 58.64999999999999,
+   "height": 6,
+   "name": "Speed Fill",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 195.5,
+   "y": 499,
+   "width": 2,
+   "height": 12,
+   "name": "Speed Center",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 156,
+   "x": 126.85000000000002,
+   "y": 494,
+   "width": 22,
+   "height": 22,
+   "name": "Speed Knob",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": -6.0,
+   "y": 522,
+   "width": 60,
+   "name": "Tick 0.125x",
+   "text": "0.125x",
+   "props": {
+    "fontSize": 11,
+    "fill": "#8E8E96",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 80.25,
+   "y": 522,
+   "width": 60,
+   "name": "Tick 0.5x",
+   "text": "0.5x",
+   "props": {
+    "fontSize": 11,
+    "fill": "#8E8E96",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 166.5,
+   "y": 522,
+   "width": 60,
+   "name": "Tick 1x",
+   "text": "1x",
+   "props": {
+    "fontSize": 11,
+    "fill": "#8E8E96",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 252.75,
+   "y": 522,
+   "width": 60,
+   "name": "Tick 4x",
+   "text": "4x",
+   "props": {
+    "fontSize": 11,
+    "fill": "#8E8E96",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 339.0,
+   "y": 522,
+   "width": 60,
+   "name": "Tick 16x",
+   "text": "16x",
+   "props": {
+    "fontSize": 11,
+    "fill": "#8E8E96",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 24,
+   "y": 554,
+   "width": 345,
+   "height": 60,
+   "name": "Fit Row",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 16
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 40,
+   "y": 573,
+   "width": 180,
+   "name": "Fit Label",
+   "text": "Fit to length",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 265,
+   "y": 564,
+   "width": 88,
+   "height": 40,
+   "name": "Fit Field",
+   "props": {
+    "fill": "#121214",
+    "cornerRadius": 10,
+    "stroke": "#4A4A52",
+    "strokeWeight": 1,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 265,
+   "y": 574,
+   "width": 88,
+   "name": "Fit Value",
+   "text": "15 s",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 24,
+   "y": 626,
+   "width": 345,
+   "height": 60,
+   "name": "Reverse Row",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 16
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 40,
+   "y": 636,
+   "width": 200,
+   "name": "Reverse Label",
+   "text": "Reverse",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 40,
+   "y": 658,
+   "width": 200,
+   "name": "Reverse Desc",
+   "text": "Play backwards",
+   "props": {
+    "fontSize": 12,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 301,
+   "y": 641,
+   "width": 52,
+   "height": 30,
+   "name": "Reverse Switch",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 15
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 156,
+   "x": 303,
+   "y": 643,
+   "width": 26,
+   "height": 26,
+   "name": "Reverse Switch Knob",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 24,
+   "y": 694,
+   "width": 345,
+   "height": 60,
+   "name": "Boomerang Row",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 16
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 40,
+   "y": 704,
+   "width": 200,
+   "name": "Boomerang Label",
+   "text": "Boomerang",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 40,
+   "y": 726,
+   "width": 200,
+   "name": "Boomerang Desc",
+   "text": "Forward, then back",
+   "props": {
+    "fontSize": 12,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 301,
+   "y": 709,
+   "width": 52,
+   "height": 30,
+   "name": "Boomerang Switch",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 15
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 156,
+   "x": 325,
+   "y": 711,
+   "width": 26,
+   "height": 26,
+   "name": "Boomerang Switch Knob",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 24,
+   "y": 768,
+   "width": 130,
+   "height": 52,
+   "name": "Save preset T Button",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 26.0,
+    "stroke": "#FFFFFF",
+    "strokeWeight": 1.5,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 24,
+   "y": 784.0,
+   "width": 130,
+   "name": "Save preset T Label",
+   "text": "Save preset",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 156,
+   "x": 166,
+   "y": 768,
+   "width": 203,
+   "height": 52,
+   "name": "Apply T Button",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 26.0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 156,
+   "x": 166,
+   "y": 782.75,
+   "width": 203,
+   "name": "Apply T Label",
+   "text": "Apply",
+   "props": {
+    "fontSize": 18,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "frame.create",
+  "params": {
+   "x": 946,
+   "y": 1000,
+   "width": 393,
+   "height": 852,
+   "name": "FrameFlow - Effects Light",
+   "props": {
+    "fill": "#121214",
+    "clip": true
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 24,
+   "y": 60,
+   "width": 345,
+   "name": "BG Title",
+   "text": "Creating versions",
+   "props": {
+    "fontSize": 26,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.35,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 112,
+   "width": 345,
+   "height": 96,
+   "name": "Slow Motion BG Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "opacity": 0.35
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 44,
+   "y": 134,
+   "width": 240,
+   "name": "Slow Motion BG Title",
+   "text": "Slow Motion",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.3,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 222,
+   "width": 345,
+   "height": 96,
+   "name": "Normal Speed BG Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "opacity": 0.35
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 44,
+   "y": 244,
+   "width": 240,
+   "name": "Normal Speed BG Title",
+   "text": "Normal Speed",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.3,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 332,
+   "width": 345,
+   "height": 96,
+   "name": "Time-lapse BG Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "opacity": 0.35
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 44,
+   "y": 354,
+   "width": 240,
+   "name": "Time-lapse BG Title",
+   "text": "Time-lapse",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.3,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 442,
+   "width": 345,
+   "height": 96,
+   "name": "Cinematic BG Tile",
+   "props": {
+    "fill": "#1E1E22",
+    "cornerRadius": 18,
+    "opacity": 0.35
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 44,
+   "y": 464,
+   "width": 240,
+   "name": "Cinematic BG Title",
+   "text": "Cinematic",
+   "props": {
+    "fontSize": 19,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 0.3,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 0,
+   "y": 0,
+   "width": 393,
+   "height": 852,
+   "name": "Scrim",
+   "props": {
+    "fill": "#000000",
+    "cornerRadius": 0,
+    "opacity": 0.55
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 0,
+   "y": 90,
+   "width": 393,
+   "height": 802,
+   "name": "Sheet",
+   "props": {
+    "fill": "#18181B",
+    "cornerRadius": 28
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 176,
+   "y": 100,
+   "width": 41,
+   "height": 5,
+   "name": "Sheet Handle",
+   "props": {
+    "fill": "#4A4A52",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 24,
+   "y": 120,
+   "width": 290,
+   "name": "Sheet Title",
+   "text": "Slow Motion \u00b7 Effects",
+   "props": {
+    "fontSize": 22,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 214,
+   "x": 333,
+   "y": 118,
+   "width": 36,
+   "height": 36,
+   "name": "Close Button",
+   "props": {
+    "fill": "#2A2A2E"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 214,
+   "x": 345,
+   "y": 130,
+   "width": 12,
+   "height": 12,
+   "name": "Close X",
+   "path": "M 0 0 L 12 12 M 12 0 L 0 12",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 168,
+   "width": 345,
+   "height": 48,
+   "name": "Tabs",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 24
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 28.0,
+   "y": 182,
+   "width": 110,
+   "name": "Lens Tab",
+   "text": "Lens",
+   "props": {
+    "fontSize": 16,
+    "fill": "#8E8E96",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 141.7,
+   "y": 182,
+   "width": 110,
+   "name": "Time Tab",
+   "text": "Time",
+   "props": {
+    "fontSize": 16,
+    "fill": "#8E8E96",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 255.4,
+   "y": 172,
+   "width": 110,
+   "height": 40,
+   "name": "Light Tab Active",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 20
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 255.4,
+   "y": 182,
+   "width": 110,
+   "name": "Light Tab",
+   "text": "Light",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 232,
+   "width": 345,
+   "height": 190,
+   "name": "Preview Before",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 16
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 196,
+   "y": 232,
+   "width": 173,
+   "height": 190,
+   "name": "Preview After",
+   "props": {
+    "fill": "#5A4A44",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 232,
+   "width": 345,
+   "height": 190,
+   "name": "Preview Frame",
+   "props": {
+    "fill": "#121214",
+    "cornerRadius": 16,
+    "fills": [],
+    "stroke": "#2C2C32",
+    "strokeWeight": 2,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 195,
+   "y": 232,
+   "width": 3,
+   "height": 190,
+   "name": "Split Line",
+   "props": {
+    "fill": "#FFFFFF",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 214,
+   "x": 182,
+   "y": 313,
+   "width": 28,
+   "height": 28,
+   "name": "Split Handle",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 214,
+   "x": 189,
+   "y": 322,
+   "width": 14,
+   "height": 10,
+   "name": "Split Arrows",
+   "path": "M 4 0 L 0 5 L 4 10 M 10 0 L 14 5 L 10 10",
+   "props": {
+    "fills": [],
+    "stroke": "#121214",
+    "strokeWeight": 2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 36,
+   "y": 244,
+   "width": 54,
+   "height": 22,
+   "name": "Before Tag",
+   "props": {
+    "fill": "#000000",
+    "cornerRadius": 11,
+    "opacity": 0.55
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 36,
+   "y": 247,
+   "width": 54,
+   "name": "Before Tag Label",
+   "text": "Before",
+   "props": {
+    "fontSize": 11,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 305,
+   "y": 244,
+   "width": 54,
+   "height": 22,
+   "name": "After Tag",
+   "props": {
+    "fill": "#000000",
+    "cornerRadius": 11,
+    "opacity": 0.55
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 305,
+   "y": 247,
+   "width": 54,
+   "name": "After Tag Label",
+   "text": "After",
+   "props": {
+    "fontSize": 11,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 436,
+   "width": 168,
+   "height": 44,
+   "name": "Auto Button",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 22.0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 24,
+   "y": 448.0,
+   "width": 168,
+   "name": "Auto Label",
+   "text": "Auto",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 201,
+   "y": 436,
+   "width": 168,
+   "height": 44,
+   "name": "Reset Button",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 22.0,
+    "stroke": "#FFFFFF",
+    "strokeWeight": 1.5,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 201,
+   "y": 448.0,
+   "width": 168,
+   "name": "Reset Label",
+   "text": "Reset",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 24,
+   "y": 496,
+   "width": 200,
+   "name": "Brightness Label",
+   "text": "Brightness",
+   "props": {
+    "fontSize": 15,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 289,
+   "y": 496,
+   "width": 80,
+   "name": "Brightness Value",
+   "text": "+12",
+   "props": {
+    "fontSize": 15,
+    "fill": "#8E8E96",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 526,
+   "width": 345,
+   "height": 6,
+   "name": "Brightness Track",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 196.5,
+   "y": 526,
+   "width": 20.700000000000017,
+   "height": 6,
+   "name": "Brightness Fill",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 195.5,
+   "y": 523,
+   "width": 2,
+   "height": 12,
+   "name": "Brightness Center",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 214,
+   "x": 206.20000000000002,
+   "y": 518,
+   "width": 22,
+   "height": 22,
+   "name": "Brightness Knob",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 24,
+   "y": 550,
+   "width": 200,
+   "name": "Contrast Label",
+   "text": "Contrast",
+   "props": {
+    "fontSize": 15,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 289,
+   "y": 550,
+   "width": 80,
+   "name": "Contrast Value",
+   "text": "+8",
+   "props": {
+    "fontSize": 15,
+    "fill": "#8E8E96",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 580,
+   "width": 345,
+   "height": 6,
+   "name": "Contrast Track",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 196.5,
+   "y": 580,
+   "width": 13.800000000000011,
+   "height": 6,
+   "name": "Contrast Fill",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 195.5,
+   "y": 577,
+   "width": 2,
+   "height": 12,
+   "name": "Contrast Center",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 214,
+   "x": 199.3,
+   "y": 572,
+   "width": 22,
+   "height": 22,
+   "name": "Contrast Knob",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 24,
+   "y": 604,
+   "width": 200,
+   "name": "Saturation Label",
+   "text": "Saturation",
+   "props": {
+    "fontSize": 15,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 289,
+   "y": 604,
+   "width": 80,
+   "name": "Saturation Value",
+   "text": "+20",
+   "props": {
+    "fontSize": 15,
+    "fill": "#8E8E96",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 634,
+   "width": 345,
+   "height": 6,
+   "name": "Saturation Track",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 196.5,
+   "y": 634,
+   "width": 34.49999999999999,
+   "height": 6,
+   "name": "Saturation Fill",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 195.5,
+   "y": 631,
+   "width": 2,
+   "height": 12,
+   "name": "Saturation Center",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 214,
+   "x": 220.0,
+   "y": 626,
+   "width": 22,
+   "height": 22,
+   "name": "Saturation Knob",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 24,
+   "y": 658,
+   "width": 200,
+   "name": "Exposure Label",
+   "text": "Exposure",
+   "props": {
+    "fontSize": 15,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 289,
+   "y": 658,
+   "width": 80,
+   "name": "Exposure Value",
+   "text": "+0.3",
+   "props": {
+    "fontSize": 15,
+    "fill": "#8E8E96",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 688,
+   "width": 345,
+   "height": 6,
+   "name": "Exposure Track",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 196.5,
+   "y": 688,
+   "width": 27.599999999999987,
+   "height": 6,
+   "name": "Exposure Fill",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 195.5,
+   "y": 685,
+   "width": 2,
+   "height": 12,
+   "name": "Exposure Center",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 214,
+   "x": 213.1,
+   "y": 680,
+   "width": 22,
+   "height": 22,
+   "name": "Exposure Knob",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 24,
+   "y": 712,
+   "width": 200,
+   "name": "Highlights Label",
+   "text": "Highlights",
+   "props": {
+    "fontSize": 15,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 289,
+   "y": 712,
+   "width": 80,
+   "name": "Highlights Value",
+   "text": "-15",
+   "props": {
+    "fontSize": 15,
+    "fill": "#8E8E96",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 742,
+   "width": 345,
+   "height": 6,
+   "name": "Highlights Track",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 168.9,
+   "y": 742,
+   "width": 27.600000000000005,
+   "height": 6,
+   "name": "Highlights Fill",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 195.5,
+   "y": 739,
+   "width": 2,
+   "height": 12,
+   "name": "Highlights Center",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 214,
+   "x": 157.9,
+   "y": 734,
+   "width": 22,
+   "height": 22,
+   "name": "Highlights Knob",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 24,
+   "y": 766,
+   "width": 200,
+   "name": "Shadows Label",
+   "text": "Shadows",
+   "props": {
+    "fontSize": 15,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 289,
+   "y": 766,
+   "width": 80,
+   "name": "Shadows Value",
+   "text": "+10",
+   "props": {
+    "fontSize": 15,
+    "fill": "#8E8E96",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 24,
+   "y": 796,
+   "width": 345,
+   "height": 6,
+   "name": "Shadows Track",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 196.5,
+   "y": 796,
+   "width": 17.250000000000014,
+   "height": 6,
+   "name": "Shadows Fill",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 3
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 195.5,
+   "y": 793,
+   "width": 2,
+   "height": 12,
+   "name": "Shadows Center",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 214,
+   "x": 202.75000000000003,
+   "y": 788,
+   "width": 22,
+   "height": 22,
+   "name": "Shadows Knob",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 214,
+   "x": 0,
+   "y": 814,
+   "width": 393,
+   "height": 60,
+   "name": "Scroll Fade L",
+   "props": {
+    "fill": "#18181B",
+    "cornerRadius": 0,
+    "opacity": 0.85
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 214,
+   "x": 24,
+   "y": 822,
+   "width": 345,
+   "name": "More Sliders",
+   "text": "Warmth \u00b7 Tint \u00b7 Vibrance \u00b7 Sharpness \u2193",
+   "props": {
+    "fontSize": 12,
+    "fill": "#6E6E76",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "frame.create",
+  "params": {
+   "x": 1419,
+   "y": 1000,
+   "width": 393,
+   "height": 852,
+   "name": "FrameFlow - Edit Timeline",
+   "props": {
+    "fill": "#121214",
+    "clip": true
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 287,
+   "x": 24,
+   "y": 52,
+   "width": 42,
+   "height": 42,
+   "name": "Undo Button",
+   "props": {
+    "fill": "#2A2A2E"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 287,
+   "x": 36,
+   "y": 65,
+   "width": 18,
+   "height": 14,
+   "name": "Undo Icon",
+   "path": "M 6 0 L 0 6 L 6 12 M 0 6 L 12 6 C 16 6 18 9 18 12",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 287,
+   "x": 76,
+   "y": 52,
+   "width": 42,
+   "height": 42,
+   "name": "Redo Button",
+   "props": {
+    "fill": "#2A2A2E"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 287,
+   "x": 88,
+   "y": 65,
+   "width": 18,
+   "height": 14,
+   "name": "Redo Icon",
+   "path": "M 12 0 L 18 6 L 12 12 M 18 6 L 6 6 C 2 6 0 9 0 12",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 120,
+   "y": 62,
+   "width": 153,
+   "name": "Edit Title",
+   "text": "Edit",
+   "props": {
+    "fontSize": 20,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 275,
+   "y": 52,
+   "width": 94,
+   "height": 42,
+   "name": "Export Button",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 21.0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 275,
+   "y": 63.625,
+   "width": 94,
+   "name": "Export Label",
+   "text": "Export",
+   "props": {
+    "fontSize": 15,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 24,
+   "y": 108,
+   "width": 345,
+   "height": 250,
+   "name": "Preview",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 18
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 287,
+   "x": 150,
+   "y": 190,
+   "width": 93,
+   "height": 80,
+   "name": "Preview Mountains",
+   "path": "M 0 80 L 35 20 L 55 50 L 70 35 L 93 80 Z",
+   "props": {
+    "fill": "#4E4E58",
+    "strokeWeight": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 24,
+   "y": 370,
+   "width": 345,
+   "height": 4,
+   "name": "Scrub Track",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 2
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 24,
+   "y": 370,
+   "width": 57,
+   "height": 4,
+   "name": "Scrub Fill",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 287,
+   "x": 73,
+   "y": 364,
+   "width": 16,
+   "height": 16,
+   "name": "Scrub Knob",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 24,
+   "y": 384,
+   "width": 150,
+   "name": "Time Code",
+   "text": "00:04 / 00:24",
+   "props": {
+    "fontSize": 14,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 287,
+   "x": 164,
+   "y": 384,
+   "width": 64,
+   "height": 64,
+   "name": "Play Button",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 287,
+   "x": 188,
+   "y": 401,
+   "width": 22,
+   "height": 30,
+   "name": "Play Icon",
+   "path": "M 0 0 L 22 15 L 0 30 Z",
+   "props": {
+    "fill": "#121214",
+    "strokeWeight": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 0,
+   "y": 466,
+   "width": 393,
+   "height": 250,
+   "name": "Timeline BG",
+   "props": {
+    "fill": "#18181B",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 24,
+   "y": 476,
+   "width": 1.5,
+   "height": 10,
+   "name": "Tick 0",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 28,
+   "y": 474,
+   "width": 40,
+   "name": "Ruler 0s",
+   "text": "0s",
+   "props": {
+    "fontSize": 10,
+    "fill": "#6E6E76",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 54,
+   "y": 476,
+   "width": 1.5,
+   "height": 5,
+   "name": "Tick 1",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 84,
+   "y": 476,
+   "width": 1.5,
+   "height": 10,
+   "name": "Tick 2",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 88,
+   "y": 474,
+   "width": 40,
+   "name": "Ruler 2s",
+   "text": "2s",
+   "props": {
+    "fontSize": 10,
+    "fill": "#6E6E76",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 114,
+   "y": 476,
+   "width": 1.5,
+   "height": 5,
+   "name": "Tick 3",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 144,
+   "y": 476,
+   "width": 1.5,
+   "height": 10,
+   "name": "Tick 4",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 148,
+   "y": 474,
+   "width": 40,
+   "name": "Ruler 4s",
+   "text": "4s",
+   "props": {
+    "fontSize": 10,
+    "fill": "#6E6E76",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 174,
+   "y": 476,
+   "width": 1.5,
+   "height": 5,
+   "name": "Tick 5",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 204,
+   "y": 476,
+   "width": 1.5,
+   "height": 10,
+   "name": "Tick 6",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 208,
+   "y": 474,
+   "width": 40,
+   "name": "Ruler 6s",
+   "text": "6s",
+   "props": {
+    "fontSize": 10,
+    "fill": "#6E6E76",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 234,
+   "y": 476,
+   "width": 1.5,
+   "height": 5,
+   "name": "Tick 7",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 264,
+   "y": 476,
+   "width": 1.5,
+   "height": 10,
+   "name": "Tick 8",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 268,
+   "y": 474,
+   "width": 40,
+   "name": "Ruler 8s",
+   "text": "8s",
+   "props": {
+    "fontSize": 10,
+    "fill": "#6E6E76",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 294,
+   "y": 476,
+   "width": 1.5,
+   "height": 5,
+   "name": "Tick 9",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 324,
+   "y": 476,
+   "width": 1.5,
+   "height": 10,
+   "name": "Tick 10",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 328,
+   "y": 474,
+   "width": 40,
+   "name": "Ruler 10s",
+   "text": "10s",
+   "props": {
+    "fontSize": 10,
+    "fill": "#6E6E76",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 354,
+   "y": 476,
+   "width": 1.5,
+   "height": 5,
+   "name": "Tick 11",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 384,
+   "y": 476,
+   "width": 1.5,
+   "height": 10,
+   "name": "Tick 12",
+   "props": {
+    "fill": "#6E6E76",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 388,
+   "y": 474,
+   "width": 40,
+   "name": "Ruler 12s",
+   "text": "12s",
+   "props": {
+    "fontSize": 10,
+    "fill": "#6E6E76",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 24,
+   "y": 500,
+   "width": 118,
+   "height": 58,
+   "name": "Slow-mo Clip 24",
+   "props": {
+    "fill": "#7A3A36",
+    "cornerRadius": 10
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 34,
+   "y": 521.0,
+   "width": 102,
+   "name": "Slow-mo Clip Label",
+   "text": "Slow-mo",
+   "props": {
+    "fontSize": 12,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 146,
+   "y": 500,
+   "width": 90,
+   "height": 58,
+   "name": "Normal Clip 146",
+   "props": {
+    "fill": "#36507A",
+    "cornerRadius": 10,
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.5,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 156,
+   "y": 521.0,
+   "width": 74,
+   "name": "Normal Clip Label",
+   "text": "Normal",
+   "props": {
+    "fontSize": 12,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 140,
+   "y": 498,
+   "width": 14,
+   "height": 62,
+   "name": "Trim Handle 140",
+   "props": {
+    "fill": "#FFFFFF",
+    "cornerRadius": 5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 146,
+   "y": 520.0,
+   "width": 2,
+   "height": 18,
+   "name": "Trim Grip 140",
+   "props": {
+    "fill": "#121214",
+    "cornerRadius": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 228,
+   "y": 498,
+   "width": 14,
+   "height": 62,
+   "name": "Trim Handle 228",
+   "props": {
+    "fill": "#FFFFFF",
+    "cornerRadius": 5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 234,
+   "y": 520.0,
+   "width": 2,
+   "height": 18,
+   "name": "Trim Grip 228",
+   "props": {
+    "fill": "#121214",
+    "cornerRadius": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 244,
+   "y": 500,
+   "width": 84,
+   "height": 58,
+   "name": "Time-lapse Clip 244",
+   "props": {
+    "fill": "#3A6A4A",
+    "cornerRadius": 10
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 254,
+   "y": 521.0,
+   "width": 68,
+   "name": "Time-lapse Clip Label",
+   "text": "Time-lapse",
+   "props": {
+    "fontSize": 12,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 332,
+   "y": 500,
+   "width": 90,
+   "height": 58,
+   "name": "Slow-mo Clip 332",
+   "props": {
+    "fill": "#7A3A36",
+    "cornerRadius": 10
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 342,
+   "y": 521.0,
+   "width": 74,
+   "name": "Slow-mo Clip Label",
+   "text": "Slow-mo",
+   "props": {
+    "fontSize": 12,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 24,
+   "y": 572,
+   "width": 220,
+   "height": 28,
+   "name": "Vignette Layer",
+   "props": {
+    "fill": "#6B4FA0",
+    "cornerRadius": 8
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 34,
+   "y": 578,
+   "width": 206,
+   "name": "Vignette Layer Label",
+   "text": "Vignette",
+   "props": {
+    "fontSize": 12,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 90,
+   "y": 608,
+   "width": 170,
+   "height": 28,
+   "name": "Light Layer",
+   "props": {
+    "fill": "#A08A3A",
+    "cornerRadius": 8
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 100,
+   "y": 614,
+   "width": 156,
+   "name": "Light Layer Label",
+   "text": "Light",
+   "props": {
+    "fontSize": 12,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 150,
+   "y": 644,
+   "width": 140,
+   "height": 28,
+   "name": "Fisheye Layer",
+   "props": {
+    "fill": "#2F7F8F",
+    "cornerRadius": 8
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 160,
+   "y": 650,
+   "width": 126,
+   "name": "Fisheye Layer Label",
+   "text": "Fisheye",
+   "props": {
+    "fontSize": 12,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 84,
+   "y": 470,
+   "width": 3,
+   "height": 226,
+   "name": "Playhead",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 78,
+   "y": 488,
+   "width": 15,
+   "height": 10,
+   "name": "Playhead Head",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 4
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 0,
+   "y": 730,
+   "width": 393,
+   "height": 122,
+   "name": "Toolbar BG",
+   "props": {
+    "fill": "#18181B",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 0,
+   "y": 730,
+   "width": 393,
+   "height": 1,
+   "name": "Toolbar Divider",
+   "props": {
+    "fill": "#2C2C32",
+    "cornerRadius": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 12,
+   "y": 742,
+   "width": 56,
+   "height": 72,
+   "name": "Speed Tool",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 287,
+   "x": 28,
+   "y": 754,
+   "width": 24,
+   "height": 20,
+   "name": "Speed Icon",
+   "path": "M 2 16 A 10 10 0 0 1 22 16 M 12 16 L 18 8",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 12,
+   "y": 788,
+   "width": 56,
+   "name": "Speed Tool Label",
+   "text": "Speed",
+   "props": {
+    "fontSize": 11,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 74,
+   "y": 742,
+   "width": 56,
+   "height": 72,
+   "name": "Reverse Tool",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 287,
+   "x": 90,
+   "y": 754,
+   "width": 24,
+   "height": 20,
+   "name": "Reverse Icon",
+   "path": "M 12 2 L 2 10 L 12 18 Z M 22 2 L 12 10 L 22 18 Z",
+   "props": {
+    "fill": "#FFFFFF",
+    "strokeWeight": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 74,
+   "y": 788,
+   "width": 56,
+   "name": "Reverse Tool Label",
+   "text": "Reverse",
+   "props": {
+    "fontSize": 11,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 136,
+   "y": 742,
+   "width": 56,
+   "height": 72,
+   "name": "Lens Tool",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 287,
+   "x": 152,
+   "y": 754,
+   "width": 24,
+   "height": 24,
+   "name": "Lens Icon Outer",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 287,
+   "x": 158,
+   "y": 760,
+   "width": 12,
+   "height": 12,
+   "name": "Lens Icon Inner",
+   "props": {
+    "fill": "#2A2A2E"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 136,
+   "y": 788,
+   "width": 56,
+   "name": "Lens Tool Label",
+   "text": "Lens",
+   "props": {
+    "fontSize": 11,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 198,
+   "y": 742,
+   "width": 56,
+   "height": 72,
+   "name": "Light Tool",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 287,
+   "x": 219,
+   "y": 759,
+   "width": 14,
+   "height": 14,
+   "name": "Light Icon Sun",
+   "props": {
+    "fill": "#FFD24A"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 287,
+   "x": 214,
+   "y": 754,
+   "width": 24,
+   "height": 24,
+   "name": "Light Rays",
+   "path": "M 12 0 L 12 3 M 12 21 L 12 24 M 0 12 L 3 12 M 21 12 L 24 12",
+   "props": {
+    "fills": [],
+    "stroke": "#FFD24A",
+    "strokeWeight": 2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 198,
+   "y": 788,
+   "width": 56,
+   "name": "Light Tool Label",
+   "text": "Light",
+   "props": {
+    "fontSize": 11,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 260,
+   "y": 742,
+   "width": 56,
+   "height": 72,
+   "name": "Split Tool",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 287,
+   "x": 276,
+   "y": 754,
+   "width": 24,
+   "height": 20,
+   "name": "Split Icon",
+   "path": "M 12 0 L 12 20 M 4 4 L 8 8 M 20 4 L 16 8",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 260,
+   "y": 788,
+   "width": 56,
+   "name": "Split Tool Label",
+   "text": "Split",
+   "props": {
+    "fontSize": 11,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 287,
+   "x": 322,
+   "y": 742,
+   "width": 56,
+   "height": 72,
+   "name": "Trim Tool",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 14
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 287,
+   "x": 338,
+   "y": 754,
+   "width": 24,
+   "height": 20,
+   "name": "Trim Icon",
+   "path": "M 4 0 L 4 20 L 0 20 M 20 0 L 20 20 L 24 20 M 4 10 L 20 10",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 287,
+   "x": 322,
+   "y": 788,
+   "width": 56,
+   "name": "Trim Tool Label",
+   "text": "Trim",
+   "props": {
+    "fontSize": 11,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "frame.create",
+  "params": {
+   "x": 1892,
+   "y": 1000,
+   "width": 393,
+   "height": 852,
+   "name": "FrameFlow - Voice Agent",
+   "props": {
+    "fill": "#121214",
+    "clip": true
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 366,
+   "x": 24,
+   "y": 52,
+   "width": 42,
+   "height": 42,
+   "name": "Undo Button",
+   "props": {
+    "fill": "#2A2A2E"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 366,
+   "x": 36,
+   "y": 65,
+   "width": 18,
+   "height": 14,
+   "name": "Undo Icon",
+   "path": "M 6 0 L 0 6 L 6 12 M 0 6 L 12 6 C 16 6 18 9 18 12",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 366,
+   "x": 76,
+   "y": 52,
+   "width": 42,
+   "height": 42,
+   "name": "Redo Button",
+   "props": {
+    "fill": "#2A2A2E"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 366,
+   "x": 88,
+   "y": 65,
+   "width": 18,
+   "height": 14,
+   "name": "Redo Icon",
+   "path": "M 12 0 L 18 6 L 12 12 M 18 6 L 6 6 C 2 6 0 9 0 12",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 366,
+   "x": 120,
+   "y": 62,
+   "width": 153,
+   "name": "Edit Title",
+   "text": "Edit",
+   "props": {
+    "fontSize": 20,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 275,
+   "y": 52,
+   "width": 94,
+   "height": 42,
+   "name": "Export Button",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 21.0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 366,
+   "x": 275,
+   "y": 63.625,
+   "width": 94,
+   "name": "Export Label",
+   "text": "Export",
+   "props": {
+    "fontSize": 15,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 24,
+   "y": 108,
+   "width": 345,
+   "height": 250,
+   "name": "Preview",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 18
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 366,
+   "x": 150,
+   "y": 190,
+   "width": 93,
+   "height": 80,
+   "name": "Preview Mountains",
+   "path": "M 0 80 L 35 20 L 55 50 L 70 35 L 93 80 Z",
+   "props": {
+    "fill": "#4E4E58",
+    "strokeWeight": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 24,
+   "y": 370,
+   "width": 345,
+   "height": 4,
+   "name": "Scrub Track",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 2
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 24,
+   "y": 370,
+   "width": 57,
+   "height": 4,
+   "name": "Scrub Fill",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 366,
+   "x": 73,
+   "y": 364,
+   "width": 16,
+   "height": 16,
+   "name": "Scrub Knob",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 366,
+   "x": 24,
+   "y": 384,
+   "width": 150,
+   "name": "Time Code",
+   "text": "00:04 / 00:24",
+   "props": {
+    "fontSize": 14,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 366,
+   "x": 164,
+   "y": 384,
+   "width": 64,
+   "height": 64,
+   "name": "Play Button",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 366,
+   "x": 188,
+   "y": 401,
+   "width": 22,
+   "height": 30,
+   "name": "Play Icon",
+   "path": "M 0 0 L 22 15 L 0 30 Z",
+   "props": {
+    "fill": "#121214",
+    "strokeWeight": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 0,
+   "y": 0,
+   "width": 393,
+   "height": 852,
+   "name": "Scrim V",
+   "props": {
+    "fill": "#000000",
+    "cornerRadius": 0,
+    "opacity": 0.6
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 24,
+   "y": 330,
+   "width": 345,
+   "height": 30,
+   "name": "Listening Pill",
+   "props": {
+    "fill": "#121214",
+    "cornerRadius": 0,
+    "opacity": 0
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 80,
+   "y": 330,
+   "width": 289,
+   "height": 74,
+   "name": "User Bubble",
+   "props": {
+    "fill": "#3A3A42",
+    "cornerRadius": 20
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 366,
+   "x": 96,
+   "y": 342,
+   "width": 257,
+   "name": "User Text",
+   "text": "\u201cMake the slow-mo dreamy and add a vignette\u201d",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 366,
+   "x": 80,
+   "y": 410,
+   "width": 289,
+   "name": "You Label",
+   "text": "You",
+   "props": {
+    "fontSize": 11,
+    "fill": "#6E6E76",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 24,
+   "y": 436,
+   "width": 300,
+   "height": 96,
+   "name": "Agent Bubble",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 20,
+    "stroke": "#E5302A",
+    "strokeWeight": 1.5,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 366,
+   "x": 38,
+   "y": 450,
+   "width": 22,
+   "height": 22,
+   "name": "Agent Avatar",
+   "props": {
+    "fill": "#E5302A"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 366,
+   "x": 44,
+   "y": 456,
+   "width": 10,
+   "height": 10,
+   "name": "Agent Spark",
+   "path": "M 5 0 L 5 10 M 0 5 L 10 5",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 366,
+   "x": 68,
+   "y": 451,
+   "width": 240,
+   "name": "Agent Name",
+   "text": "FrameFlow agent",
+   "props": {
+    "fontSize": 12,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 366,
+   "x": 40,
+   "y": 474,
+   "width": 272,
+   "name": "Agent Text",
+   "text": "Added Bloom and Vignette to Slow Motion. Want it 15 seconds for Reels?",
+   "props": {
+    "fontSize": 15,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 366,
+   "x": 24,
+   "y": 550,
+   "width": 345,
+   "name": "Chips Hint",
+   "text": "Tap a change to undo it",
+   "props": {
+    "fontSize": 12,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 24,
+   "y": 572,
+   "width": 98,
+   "height": 38,
+   "name": "+ Bloom Chip",
+   "props": {
+    "fill": "#2A1A1A",
+    "cornerRadius": 19,
+    "stroke": "#E5302A",
+    "strokeWeight": 1.5,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 366,
+   "x": 36,
+   "y": 582,
+   "width": 62,
+   "name": "+ Bloom Chip Label",
+   "text": "+ Bloom",
+   "props": {
+    "fontSize": 14,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 366,
+   "x": 100,
+   "y": 585,
+   "width": 10,
+   "height": 10,
+   "name": "+ Bloom Chip Undo",
+   "path": "M 0 0 L 10 10 M 10 0 L 0 10",
+   "props": {
+    "fills": [],
+    "stroke": "#8E8E96",
+    "strokeWeight": 2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 132,
+   "y": 572,
+   "width": 118,
+   "height": 38,
+   "name": "+ Vignette Chip",
+   "props": {
+    "fill": "#2A1A1A",
+    "cornerRadius": 19,
+    "stroke": "#E5302A",
+    "strokeWeight": 1.5,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 366,
+   "x": 144,
+   "y": 582,
+   "width": 82,
+   "name": "+ Vignette Chip Label",
+   "text": "+ Vignette",
+   "props": {
+    "fontSize": 14,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 366,
+   "x": 228,
+   "y": 585,
+   "width": 10,
+   "height": 10,
+   "name": "+ Vignette Chip Undo",
+   "path": "M 0 0 L 10 10 M 10 0 L 0 10",
+   "props": {
+    "fills": [],
+    "stroke": "#8E8E96",
+    "strokeWeight": 2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 366,
+   "x": 108.5,
+   "y": 634.0,
+   "width": 176,
+   "height": 176,
+   "name": "Mic Glow 0",
+   "props": {
+    "fill": "#E5302A",
+    "opacity": 0.12
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 366,
+   "x": 126.5,
+   "y": 652.0,
+   "width": 140,
+   "height": 140,
+   "name": "Mic Glow 1",
+   "props": {
+    "fill": "#E5302A",
+    "opacity": 0.22
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 366,
+   "x": 140.5,
+   "y": 666.0,
+   "width": 112,
+   "height": 112,
+   "name": "Mic Glow 2",
+   "props": {
+    "fill": "#E5302A",
+    "opacity": 0.4
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 366,
+   "x": 148.5,
+   "y": 674,
+   "width": 96,
+   "height": 96,
+   "name": "Mic Button",
+   "props": {
+    "fill": "#E5302A",
+    "stroke": "#FFFFFF",
+    "strokeWeight": 3,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 186.5,
+   "y": 694,
+   "width": 20,
+   "height": 34,
+   "name": "Mic Body",
+   "props": {
+    "fill": "#FFFFFF",
+    "cornerRadius": 10
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 366,
+   "x": 180.5,
+   "y": 712,
+   "width": 32,
+   "height": 24,
+   "name": "Mic Stand",
+   "path": "M 0 0 C 0 14 32 14 32 0 M 16 12 L 16 22",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 3,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 32,
+   "y": 649.0,
+   "width": 5,
+   "height": 10,
+   "name": "Wave L0",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 306,
+   "y": 649.0,
+   "width": 5,
+   "height": 12,
+   "name": "Wave R0",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 42,
+   "y": 643.0,
+   "width": 5,
+   "height": 22,
+   "name": "Wave L1",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 316,
+   "y": 643.0,
+   "width": 5,
+   "height": 28,
+   "name": "Wave R1",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 52,
+   "y": 637.0,
+   "width": 5,
+   "height": 34,
+   "name": "Wave L2",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 326,
+   "y": 637.0,
+   "width": 5,
+   "height": 18,
+   "name": "Wave R2",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 62,
+   "y": 645.0,
+   "width": 5,
+   "height": 18,
+   "name": "Wave L3",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 336,
+   "y": 645.0,
+   "width": 5,
+   "height": 34,
+   "name": "Wave R3",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 72,
+   "y": 640.0,
+   "width": 5,
+   "height": 28,
+   "name": "Wave L4",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 346,
+   "y": 640.0,
+   "width": 5,
+   "height": 22,
+   "name": "Wave R4",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 82,
+   "y": 648.0,
+   "width": 5,
+   "height": 12,
+   "name": "Wave L5",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 366,
+   "x": 356,
+   "y": 648.0,
+   "width": 5,
+   "height": 10,
+   "name": "Wave R5",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 2.5
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 366,
+   "x": 24,
+   "y": 800,
+   "width": 345,
+   "name": "Listening Label",
+   "text": "Listening\u2026 release to send",
+   "props": {
+    "fontSize": 14,
+    "fill": "#FFFFFF",
+    "textAlign": "center",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "frame.create",
+  "params": {
+   "x": 2365,
+   "y": 1000,
+   "width": 393,
+   "height": 852,
+   "name": "FrameFlow - Settings AI",
+   "props": {
+    "fill": "#121214",
+    "clip": true
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 418,
+   "x": 28,
+   "y": 64,
+   "width": 10,
+   "height": 18,
+   "name": "Back Chevron",
+   "path": "M 10 0 L 0 9 L 10 18",
+   "props": {
+    "fills": [],
+    "stroke": "#FFFFFF",
+    "strokeWeight": 2.5,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 418,
+   "x": 24,
+   "y": 96,
+   "width": 345,
+   "name": "Settings Title",
+   "text": "Settings",
+   "props": {
+    "fontSize": 30,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 418,
+   "x": 24,
+   "y": 152,
+   "width": 345,
+   "name": "AI Section Label",
+   "text": "AI AGENT",
+   "props": {
+    "fontSize": 13,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 418,
+   "x": 24,
+   "y": 178,
+   "width": 345,
+   "height": 128,
+   "name": "Key Card",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 18
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 418,
+   "x": 40,
+   "y": 192,
+   "width": 300,
+   "name": "Key Label",
+   "text": "OpenRouter API key",
+   "props": {
+    "fontSize": 15,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 418,
+   "x": 40,
+   "y": 222,
+   "width": 313,
+   "height": 48,
+   "name": "Key Field",
+   "props": {
+    "fill": "#121214",
+    "cornerRadius": 12,
+    "stroke": "#4A4A52",
+    "strokeWeight": 1,
+    "strokeAlign": "inside"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 418,
+   "x": 54,
+   "y": 236,
+   "width": 240,
+   "name": "Key Value",
+   "text": "sk-or-\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20223f9a",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 418,
+   "x": 319,
+   "y": 236,
+   "width": 20,
+   "height": 20,
+   "name": "Eye Icon",
+   "props": {
+    "fill": "#6E6E76"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 418,
+   "x": 325,
+   "y": 242,
+   "width": 8,
+   "height": 8,
+   "name": "Eye Pupil",
+   "props": {
+    "fill": "#121214"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 418,
+   "x": 40,
+   "y": 280,
+   "width": 313,
+   "name": "Key Note",
+   "text": "Stored in Keychain / Keystore. Never logged.",
+   "props": {
+    "fontSize": 12,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 418,
+   "x": 24,
+   "y": 318,
+   "width": 345,
+   "height": 56,
+   "name": "Delete Row",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 18
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 418,
+   "x": 40,
+   "y": 336,
+   "width": 313,
+   "name": "Delete Label",
+   "text": "Delete key",
+   "props": {
+    "fontSize": 16,
+    "fill": "#E5302A",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 418,
+   "x": 24,
+   "y": 386,
+   "width": 345,
+   "height": 64,
+   "name": "Model Row",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 18
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 418,
+   "x": 40,
+   "y": 396,
+   "width": 200,
+   "name": "Model Label",
+   "text": "Model",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 418,
+   "x": 40,
+   "y": 420,
+   "width": 260,
+   "name": "Model Value",
+   "text": "Fast tool-calling model",
+   "props": {
+    "fontSize": 13,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 418,
+   "x": 343,
+   "y": 410,
+   "width": 8,
+   "height": 14,
+   "name": "Model Chevron",
+   "path": "M 0 0 L 8 7 L 0 14",
+   "props": {
+    "fills": [],
+    "stroke": "#8E8E96",
+    "strokeWeight": 2.2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 418,
+   "x": 24,
+   "y": 462,
+   "width": 345,
+   "height": 64,
+   "name": "Voice Row",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 18
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 418,
+   "x": 40,
+   "y": 472,
+   "width": 220,
+   "name": "Voice Label",
+   "text": "Voice replies",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 418,
+   "x": 40,
+   "y": 496,
+   "width": 220,
+   "name": "Voice Desc",
+   "text": "Agent speaks its answers",
+   "props": {
+    "fontSize": 13,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 418,
+   "x": 301,
+   "y": 479,
+   "width": 52,
+   "height": 30,
+   "name": "Voice Switch",
+   "props": {
+    "fill": "#E5302A",
+    "cornerRadius": 15
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "parent": 418,
+   "x": 325,
+   "y": 481,
+   "width": 26,
+   "height": 26,
+   "name": "Voice Switch Knob",
+   "props": {
+    "fill": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 418,
+   "x": 24,
+   "y": 558,
+   "width": 345,
+   "name": "Effects Section Label",
+   "text": "EFFECTS",
+   "props": {
+    "fontSize": 13,
+    "fill": "#8E8E96",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "parent": 418,
+   "x": 24,
+   "y": 584,
+   "width": 345,
+   "height": 56,
+   "name": "Default Lens Row",
+   "props": {
+    "fill": "#2A2A2E",
+    "cornerRadius": 18
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 418,
+   "x": 40,
+   "y": 602,
+   "width": 200,
+   "name": "Default Lens Label",
+   "text": "Default lens",
+   "props": {
+    "fontSize": 16,
+    "fill": "#FFFFFF",
+    "textAlign": "left",
+    "textAutoResize": "height",
+    "opacity": 1,
+    "fontStyle": "Bold"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "parent": 418,
+   "x": 240,
+   "y": 602,
+   "width": 96,
+   "name": "Default Lens Value",
+   "text": "Off",
+   "props": {
+    "fontSize": 15,
+    "fill": "#8E8E96",
+    "textAlign": "right",
+    "textAutoResize": "height",
+    "opacity": 1
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "vector",
+   "parent": 418,
+   "x": 343,
+   "y": 605,
+   "width": 8,
+   "height": 14,
+   "name": "Lens Chevron",
+   "path": "M 0 0 L 8 7 L 0 14",
+   "props": {
+    "fills": [],
+    "stroke": "#8E8E96",
+    "strokeWeight": 2.2,
+    "strokeCap": "round",
+    "strokeJoin": "round"
+   }
+  }
+ }
+]
