@@ -45,10 +45,35 @@ void main() {
       await tester.pump();
 
       expect(find.text('Saved to FrameFlow Album'), findsOneWidget);
+      expect(find.byKey(const Key('artifact-viewer')), findsOneWidget);
+      expect(find.byKey(const Key('view-mode-master')), findsOneWidget);
+      expect(find.byKey(const Key('view-mode-slow')), findsOneWidget);
+      expect(find.byKey(const Key('view-mode-cinematic')), findsOneWidget);
       expect(find.text('Record Another'), findsOneWidget);
       expect(find.text('View in Photos'), findsOneWidget);
       expect(find.text('Edit'), findsOneWidget);
       expect(gallery.saved, hasLength(4));
+
+      // Switch artifact viewer modes in-app on SavedScreen
+      await tester.tap(find.byKey(const Key('view-mode-cinematic')));
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('artifact-viewer')),
+          matching: find.text('Cinematic'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('view-mode-master')));
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('artifact-viewer')),
+          matching: find.text('Original Master'),
+        ),
+        findsOneWidget,
+      );
 
       // Open Edit screen and verify no dead Preview button
       await tester.tap(find.byKey(const Key('open-edit')));
