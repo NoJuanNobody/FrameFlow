@@ -23,11 +23,16 @@ class AgentLimits {
   final double monthlyCapUsd;
   final double spentUsd;
 
-  bool get overBudget => spendCapEnabled && spentUsd >= monthlyCapUsd && monthlyCapUsd > 0;
+  bool get overBudget =>
+      spendCapEnabled && spentUsd >= monthlyCapUsd && monthlyCapUsd > 0;
 }
 
 class ToolCall {
-  const ToolCall({required this.id, required this.name, required this.arguments});
+  const ToolCall({
+    required this.id,
+    required this.name,
+    required this.arguments,
+  });
 
   final String id;
   final String name;
@@ -45,9 +50,22 @@ class ToolOutcome {
   final bool ok;
   final String message;
 
-  /// `export` or `delete` — the UI must get a tap. Voice "yes" is not enough.
+  /// `export`, `delete`, or `slow-effect` — the UI must get a tap. Voice "yes" is not enough.
   final String? confirm;
   final EditProject? project;
+}
+
+/// An action awaiting explicit user tap confirmation.
+class PendingAgentAction {
+  const PendingAgentAction({
+    required this.toolName,
+    required this.arguments,
+    required this.confirmType,
+  });
+
+  final String toolName;
+  final Map<String, Object?> arguments;
+  final String confirmType;
 }
 
 /// Drops Authorization headers and bearer tokens from anything we might log.
@@ -78,10 +96,18 @@ ToolOutcome runTool({
       );
     case 'undo':
       editor.undo();
-      return ToolOutcome(ok: true, message: 'Undid the last change.', project: editor.project);
+      return ToolOutcome(
+        ok: true,
+        message: 'Undid the last change.',
+        project: editor.project,
+      );
     case 'redo':
       editor.redo();
-      return ToolOutcome(ok: true, message: 'Redid the last change.', project: editor.project);
+      return ToolOutcome(
+        ok: true,
+        message: 'Redid the last change.',
+        project: editor.project,
+      );
     case 'trim':
       final clip = _string(arguments, 'clip');
       if (clip == null) return _bad('trim needs a clip id.');
@@ -90,7 +116,11 @@ ToolOutcome runTool({
         inPoint: _double(arguments['in']),
         outPoint: _double(arguments['out']),
       );
-      return ToolOutcome(ok: true, message: 'Trimmed $clip.', project: editor.project);
+      return ToolOutcome(
+        ok: true,
+        message: 'Trimmed $clip.',
+        project: editor.project,
+      );
     case 'split':
       final clip = _string(arguments, 'clip');
       final time = _double(arguments['t']);
@@ -104,20 +134,36 @@ ToolOutcome runTool({
     case 'move':
       final clip = _string(arguments, 'clip');
       final index = _int(arguments['index']);
-      if (clip == null || index == null) return _bad('move needs clip and index.');
+      if (clip == null || index == null) {
+        return _bad('move needs clip and index.');
+      }
       editor.move(clip, index);
-      return ToolOutcome(ok: true, message: 'Moved $clip.', project: editor.project);
+      return ToolOutcome(
+        ok: true,
+        message: 'Moved $clip.',
+        project: editor.project,
+      );
     case 'reverse':
       final clip = _string(arguments, 'clip');
       if (clip == null) return _bad('reverse needs a clip id.');
       editor.setReverse(clip, arguments['value'] as bool? ?? true);
-      return ToolOutcome(ok: true, message: 'Updated reverse on $clip.', project: editor.project);
+      return ToolOutcome(
+        ok: true,
+        message: 'Updated reverse on $clip.',
+        project: editor.project,
+      );
     case 'speed':
       final clip = _string(arguments, 'clip');
       final factor = _double(arguments['factor']);
-      if (clip == null || factor == null) return _bad('speed needs clip and factor.');
+      if (clip == null || factor == null) {
+        return _bad('speed needs clip and factor.');
+      }
       editor.setSpeed(clip, factor.clamp(0.125, 16).toDouble());
-      return ToolOutcome(ok: true, message: 'Set speed on $clip.', project: editor.project);
+      return ToolOutcome(
+        ok: true,
+        message: 'Set speed on $clip.',
+        project: editor.project,
+      );
     case 'add_layer':
       final type = _string(arguments, 'type');
       if (type != 'lens' && type != 'adjust') {
@@ -127,14 +173,17 @@ ToolOutcome runTool({
       if (type == 'lens' && (effect == null || !_knownLens(effect))) {
         return _bad('Unknown lens effect.');
       }
-      if (_slowEffect(effect)) {
+      if (_slowEffect(effect) && !confirmed) {
         return const ToolOutcome(
           ok: false,
-          message: 'Lens flare and background blur are slow. Ask before turning them on.',
+          message:
+              'Lens flare and background blur are slow. Ask before turning them on.',
           confirm: 'slow-effect',
         );
       }
-      final params = Map<String, Object?>.from(arguments['params'] as Map? ?? const {});
+      final params = Map<String, Object?>.from(
+        arguments['params'] as Map? ?? const {},
+      );
       editor.addLayer(
         type: type!,
         effect: effect,
@@ -142,10 +191,16 @@ ToolOutcome runTool({
         start: _double(arguments['start']) ?? 0,
         end: _double(arguments['end']),
       );
-      return ToolOutcome(ok: true, message: 'Added a $type layer.', project: editor.project);
+      return ToolOutcome(
+        ok: true,
+        message: 'Added a $type layer.',
+        project: editor.project,
+      );
     case 'set_effect':
       final effect = _string(arguments, 'effect');
-      if (effect == null || !_knownLens(effect)) return _bad('Unknown lens effect.');
+      if (effect == null || !_knownLens(effect)) {
+        return _bad('Unknown lens effect.');
+      }
       if (_slowEffect(effect) && !confirmed) {
         return const ToolOutcome(
           ok: false,
@@ -159,19 +214,30 @@ ToolOutcome runTool({
       );
     case 'set_time':
       final op = _string(arguments, 'op');
-      if (op == null || !const {'slow', 'fast', 'stretch', 'reverse'}.contains(op)) {
+      if (op == null ||
+          !const {'slow', 'fast', 'stretch', 'reverse'}.contains(op)) {
         return _bad('set_time op must be slow, fast, stretch, or reverse.');
       }
-      return ToolOutcome(ok: true, message: 'Time option $op is staged for that version.');
+      return ToolOutcome(
+        ok: true,
+        message: 'Time option $op is staged for that version.',
+      );
     case 'set_light':
-      final params = Map<String, Object?>.from(arguments['params'] as Map? ?? const {});
+      final params = Map<String, Object?>.from(
+        arguments['params'] as Map? ?? const {},
+      );
       editor.addLayer(type: 'adjust', params: _clampParams(null, params));
-      return ToolOutcome(ok: true, message: 'Added an adjustment layer.', project: editor.project);
+      return ToolOutcome(
+        ok: true,
+        message: 'Added an adjustment layer.',
+        project: editor.project,
+      );
     case 'export':
       if (!confirmed) {
         return const ToolOutcome(
           ok: false,
-          message: 'Export needs a tap on Export. Voice confirmation is not enough.',
+          message:
+              'Export needs a tap on Export. Voice confirmation is not enough.',
           confirm: 'export',
         );
       }
@@ -186,10 +252,17 @@ ToolOutcome runTool({
       }
       final clip = _string(arguments, 'clip');
       if (clip != null) editor.deleteClip(clip);
-      return ToolOutcome(ok: true, message: 'Deleted.', project: editor.project);
+      return ToolOutcome(
+        ok: true,
+        message: clip != null ? 'Deleted $clip.' : 'Deleted.',
+        project: editor.project,
+      );
     case 'pick_video':
     case 'create_versions':
-      return ToolOutcome(ok: true, message: '$name is ready for the process controller.');
+      return ToolOutcome(
+        ok: true,
+        message: '$name is ready for the process controller.',
+      );
     default:
       return _bad('Unknown tool "$name".');
   }
@@ -203,7 +276,8 @@ class AgentReply {
   final int tokens;
 }
 
-typedef AgentTransport = Future<AgentReply> Function(List<Map<String, Object?>> messages);
+typedef AgentTransport =
+    Future<AgentReply> Function(List<Map<String, Object?>> messages);
 
 /// Runs at most [AgentLimits.maxRounds] tool rounds. Stops on a confirm.
 class AgentSession {
@@ -217,9 +291,19 @@ class AgentSession {
   final TimelineEditor editor;
   final AgentLimits limits;
 
-  Future<({String text, String? confirm, int rounds})> utter(String userText) async {
+  /// Populated when [utter] stops because a tool requires tap confirmation.
+  PendingAgentAction? lastPendingAction;
+
+  Future<({String text, String? confirm, int rounds})> utter(
+    String userText,
+  ) async {
+    lastPendingAction = null;
     if (limits.overBudget) {
-      return (text: 'Monthly spend cap reached. The agent is paused.', confirm: null, rounds: 0);
+      return (
+        text: 'Monthly spend cap reached. The agent is paused.',
+        confirm: null,
+        rounds: 0,
+      );
     }
     final messages = <Map<String, Object?>>[
       {
@@ -244,15 +328,35 @@ class AgentSession {
             {
               'id': call.id,
               'type': 'function',
-              'function': {'name': call.name, 'arguments': jsonEncode(call.arguments)},
+              'function': {
+                'name': call.name,
+                'arguments': jsonEncode(call.arguments),
+              },
             },
         ],
       });
       for (final call in reply.calls) {
-        final outcome = runTool(name: call.name, arguments: call.arguments, editor: editor);
-        messages.add({'role': 'tool', 'tool_call_id': call.id, 'content': outcome.message});
+        final outcome = runTool(
+          name: call.name,
+          arguments: call.arguments,
+          editor: editor,
+        );
+        messages.add({
+          'role': 'tool',
+          'tool_call_id': call.id,
+          'content': outcome.message,
+        });
         if (outcome.confirm != null) {
-          return (text: outcome.message, confirm: outcome.confirm, rounds: rounds);
+          lastPendingAction = PendingAgentAction(
+            toolName: call.name,
+            arguments: Map<String, Object?>.from(call.arguments),
+            confirmType: outcome.confirm!,
+          );
+          return (
+            text: outcome.message,
+            confirm: outcome.confirm,
+            rounds: rounds,
+          );
         }
       }
     }
@@ -267,8 +371,15 @@ class AgentSession {
 List<Map<String, Object?>> get agentToolSchemas => [
   _fn('pick_video', 'Pick a source clip', {'query': _str}),
   _fn('create_versions', 'Derive versions', {'versions': _str}),
-  _fn('set_effect', 'Turn on a lens effect', {'version': _str, 'effect': _str}),
-  _fn('set_time', 'Change timing', {'version': _str, 'op': _str, 'value': _num}),
+  _fn('set_effect', 'Turn on a lens effect', {
+    'version': _str,
+    'effect': _str,
+  }),
+  _fn('set_time', 'Change timing', {
+    'version': _str,
+    'op': _str,
+    'value': _num,
+  }),
   _fn('set_light', 'Add an adjustment', {'target': _str, 'params': _obj}),
   _fn('trim', 'Trim a clip', {'clip': _str, 'in': _num, 'out': _num}),
   _fn('split', 'Split at a time', {'clip': _str, 't': _num}),
@@ -283,7 +394,10 @@ List<Map<String, Object?>> get agentToolSchemas => [
   }),
   _fn('undo', 'Undo', {}),
   _fn('redo', 'Redo', {}),
-  _fn('export', 'Export the edit', {}),
+  _fn('export', 'Export the edit (requires tap confirmation)', {}),
+  _fn('delete', 'Delete a clip from the timeline (requires tap confirmation)', {
+    'clip': _str,
+  }),
   _fn('get_project', 'Read ids and params only', {}),
 ];
 
@@ -291,16 +405,17 @@ const _str = {'type': 'string'};
 const _num = {'type': 'number'};
 const _obj = {'type': 'object'};
 
-Map<String, Object?> _fn(String name, String description, Map<String, Object?> properties) {
+Map<String, Object?> _fn(
+  String name,
+  String description,
+  Map<String, Object?> properties,
+) {
   return {
     'type': 'function',
     'function': {
       'name': name,
       'description': description,
-      'parameters': {
-        'type': 'object',
-        'properties': properties,
-      },
+      'parameters': {'type': 'object', 'properties': properties},
     },
   };
 }
@@ -344,9 +459,16 @@ bool _knownLens(String name) {
   }.contains(name);
 }
 
-bool _slowEffect(String? effect) => effect == 'flare' || effect == 'lensFlare' || effect == 'background' || effect == 'backgroundBlur';
+bool _slowEffect(String? effect) =>
+    effect == 'flare' ||
+    effect == 'lensFlare' ||
+    effect == 'background' ||
+    effect == 'backgroundBlur';
 
-Map<String, Object?> _clampParams(String? effect, Map<String, Object?> params) {
+Map<String, Object?> _clampParams(
+  String? effect,
+  Map<String, Object?> params,
+) {
   final next = <String, Object?>{};
   for (final entry in params.entries) {
     final value = entry.value;

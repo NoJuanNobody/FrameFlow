@@ -9,19 +9,19 @@ import '../derive/planner.dart';
 import '../export/kit_ffmpeg_runner.dart';
 import 'clips.dart';
 
-/// What the pick screen asks the photo library for.
+/// Optional photo library source (kept only for legacy pick flows).
 abstract class PhotosSource {
   const PhotosSource();
 
   /// Original file only. Never the Photos-transcoded playback file.
-  Future<LibraryClip?> pickOriginal({void Function(double)? onProgress});
+  Future<LibraryClip?> pickOriginal();
 }
 
 class PluginPhotosSource implements PhotosSource {
   const PluginPhotosSource();
 
   @override
-  Future<LibraryClip?> pickOriginal({void Function(double)? onProgress}) async {
+  Future<LibraryClip?> pickOriginal() async {
     final permission = await PhotoManager.requestPermissionExtend();
     if (!permission.hasAccess) {
       throw StateError('Photo library access was denied.');
@@ -34,20 +34,7 @@ class PluginPhotosSource implements PhotosSource {
     final assets = await albums.first.getAssetListPaged(page: 0, size: 30);
     if (assets.isEmpty) return null;
     final asset = assets.first;
-    
-    // Report iCloud download progress when a callback is provided
-    PMProgressHandler? progressHandler;
-    if (onProgress != null) {
-      progressHandler = PMProgressHandler();
-      progressHandler.stream.listen((state) {
-        onProgress(state.progress);
-      });
-    }
-    
-    final file = await asset.loadFile(
-      isOrigin: true,
-      progressHandler: progressHandler,
-    );
+    final file = await asset.loadFile(isOrigin: true);
     if (file == null) return null;
     final slow = _looksSlowMotion(asset);
     final probe = await probeMediaFile(file.path, photosSlowMotion: slow);
@@ -87,6 +74,9 @@ ClipProbe clipProbeFromFfprobe(
         break;
       }
     }
+    if (video == null && streams.isNotEmpty && streams.first is Map) {
+      video = Map<String, Object?>.from(streams.first as Map);
+    }
   }
   video ??= const {};
   final avgRaw = _rate(video['avg_frame_rate']);
@@ -102,7 +92,9 @@ ClipProbe clipProbeFromFfprobe(
       nominal = null;
     }
   }
-  final counted = int.tryParse('${video['nb_frames'] ?? video['nb_read_frames'] ?? ''}');
+  final counted = int.tryParse(
+    '${video['nb_frames'] ?? video['nb_read_frames'] ?? ''}',
+  );
   final format = json['format'] is Map
       ? Map<String, Object?>.from(json['format'] as Map)
       : const <String, Object?>{};
@@ -114,7 +106,8 @@ ClipProbe clipProbeFromFfprobe(
   var dolby = false;
   if (side is List) {
     for (final item in side) {
-      if ('$item'.toLowerCase().contains('dolby') || '$item'.toLowerCase().contains('dovi')) {
+      if ('$item'.toLowerCase().contains('dolby') ||
+          '$item'.toLowerCase().contains('dovi')) {
         dolby = true;
       }
     }
@@ -150,7 +143,10 @@ String? _rate(Object? value) {
 }
 
 /// Runs ffprobe when it is installed.
-Future<ClipProbe> probeMediaFile(String path, {bool photosSlowMotion = false}) async {
+Future<ClipProbe> probeMediaFile(
+  String path, {
+  bool photosSlowMotion = false,
+}) async {
   if (Platform.isIOS || Platform.isAndroid) {
     final raw = await probeWithKit(path);
     final decoded = jsonDecode(raw);
@@ -166,13 +162,18 @@ Future<ClipProbe> probeMediaFile(String path, {bool photosSlowMotion = false}) a
     '-select_streams',
     'v:0',
     '-show_entries',
-    'stream=avg_frame_rate,r_frame_rate,nb_read_frames,width,height,pix_fmt,color_transfer,color_primaries,color_space:format=duration',
+    'stream=codec_type,avg_frame_rate,r_frame_rate,nb_read_frames,width,height,pix_fmt,color_transfer,color_primaries,color_space:format=duration',
     '-of',
     'json',
     path,
   ]);
   if (result.exitCode != 0) {
-    throw ProcessException('ffprobe', [path], '${result.stderr}'.trim(), result.exitCode);
+    throw ProcessException(
+      'ffprobe',
+      [path],
+      '${result.stderr}'.trim(),
+      result.exitCode,
+    );
   }
   final decoded = jsonDecode('${result.stdout}');
   return clipProbeFromFfprobe(

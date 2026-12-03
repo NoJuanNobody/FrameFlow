@@ -1,58 +1,68 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frameflow/app/frameflow_app.dart';
+import 'package:frameflow/capture/master_capture.dart';
+import 'package:frameflow/derive/ffmpeg_command.dart';
+import 'package:frameflow/export/ffmpeg_runner.dart';
+import 'package:frameflow/export/gallery_saver.dart';
+import 'package:frameflow/state/flow_model.dart';
 
 void main() {
-  testWidgets('pick a video, open effects, then land on saved', (tester) async {
+  testWidgets('launches on record screen, records a take, derives four versions, and opens edit preview', (tester) async {
     final semantics = tester.ensureSemantics();
     try {
       tester.view.physicalSize = const Size(393, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(const FrameFlowApp());
+
+      final gallery = _FakeGallery();
+      final model = FlowModel(
+        capture: _FakeCapture(),
+        runner: _FakeRunner(),
+        gallery: gallery,
+      );
+      await tester.pumpWidget(FrameFlowApp(model: model));
       await tester.pump();
 
-      expect(find.text('FrameFlow'), findsOneWidget);
-      expect(find.text('Turn one video into four'), findsOneWidget);
-      expect(find.text('Choose from Photos'), findsOneWidget);
-      expect(find.text('240 fps'), findsWidgets);
-      expect(find.byTooltip('Settings'), findsOneWidget);
+      // Lands on the record screen with viewfinder, format chips, and record button
+      expect(find.byKey(const Key('record-button')), findsOneWidget);
+      expect(find.byKey(const Key('fps-pill')), findsOneWidget);
+      expect(find.byKey(const Key('format-720p240')), findsOneWidget);
+      expect(find.byKey(const Key('format-1080p120')), findsOneWidget);
+      expect(find.byKey(const Key('format-1080p240')), findsOneWidget);
+      expect(find.byKey(const Key('format-4k60')), findsOneWidget);
+      expect(find.text('Choose from Photos'), findsNothing);
 
-      await tester.tap(find.byKey(const Key('clip-sample-1')));
+      // Start and stop recording
+      await tester.tap(find.byKey(const Key('record-button')));
       await tester.pump();
-      expect(find.text('Creating versions'), findsOneWidget);
-      expect(find.text('Slow Motion'), findsOneWidget);
-      expect(find.text('8x · every frame'), findsOneWidget);
+      expect(find.byKey(const Key('recording-timer')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('effects-slow')));
+      await tester.runAsync(() => model.stopRecording());
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Lens'), findsOneWidget);
-      expect(find.text('Time'), findsOneWidget);
-      expect(find.text('Light'), findsOneWidget);
-      expect(find.text('Fisheye'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump();
 
-      await tester.tap(find.text('Time'));
-      await tester.pump();
-      expect(find.text('Reverse'), findsWidgets);
-
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      await tester.pump(const Duration(milliseconds: 20));
-      await tester.pump();
-      expect(find.text('Saved to Camera Roll'), findsOneWidget);
-      expect(find.text('Choose Another Video'), findsOneWidget);
+      expect(find.text('Saved to FrameFlow Album'), findsOneWidget);
+      expect(find.text('Record Another'), findsOneWidget);
       expect(find.text('View in Photos'), findsOneWidget);
       expect(find.text('Edit'), findsOneWidget);
+      expect(gallery.saved, hasLength(4));
+
+      // Open Edit screen and verify no dead Preview button
+      await tester.tap(find.byKey(const Key('open-edit')));
+      await tester.pump();
+      expect(find.text('Edit'), findsOneWidget);
+      expect(find.byKey(const Key('play-preview')), findsNothing);
+      expect(find.byKey(const Key('preview-source-master')), findsOneWidget);
+      expect(find.byKey(const Key('preview-source-slow')), findsOneWidget);
     } finally {
       semantics.dispose();
     }
   });
 
-  testWidgets('settings holds the key, model, and HDR switch', (tester) async {
+  testWidgets('settings holds camera formats, key, model, HDR, and smooth slow motion switches', (tester) async {
     tester.view.physicalSize = const Size(393, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -62,10 +72,64 @@ void main() {
 
     await tester.tap(find.byKey(const Key('open-settings')));
     await tester.pump();
+    expect(find.text('Camera format'), findsOneWidget);
     expect(find.text('OpenRouter API key'), findsOneWidget);
     expect(find.text('Cloud transcription'), findsOneWidget);
     expect(find.text('Monthly spend cap'), findsOneWidget);
     expect(find.text('HDR HLG 10-bit HEVC'), findsOneWidget);
+    expect(find.text('Smooth mode (frame interpolation)'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Licenses'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Licenses'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Licenses'), findsOneWidget);
   });
+}
+
+class _FakeCapture implements MasterCapture {
+  @override
+  Future<void> start({
+    required int sourceFps,
+    required int width,
+    required int height,
+  }) async {}
+
+  @override
+  Future<CapturedMaster?> finish() async => const CapturedMaster(
+    path: '/tmp/test_take.mov',
+    sourceFps: 240,
+    width: 1920,
+    height: 1080,
+    duration: Duration(seconds: 2),
+  );
+}
+
+class _FakeRunner extends FfmpegRunner {
+  @override
+  Future<FfmpegRunResult> run(
+    FfmpegCommand command, {
+    void Function(double progress)? onProgress,
+    Duration? expectedDuration,
+  }) async {
+    onProgress?.call(1);
+    return const FfmpegRunResult(exitCode: 0, stderr: '');
+  }
+}
+
+class _FakeGallery implements GallerySaver {
+  final saved = <String>[];
+
+  @override
+  Future<void> ensureAccess() async {}
+
+  @override
+  Future<void> saveVideo(String path) async {
+    saved.add(path);
+  }
 }

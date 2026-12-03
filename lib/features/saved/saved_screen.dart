@@ -12,7 +12,9 @@ class SavedScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final flow = ref.watch(flowProvider);
-    final done = flow.jobs.jobs.where((job) => job.status.name == 'done').length;
+    final done = flow.jobs.jobs
+        .where((job) => job.status.name == 'done')
+        .length;
     return Scaffold(
       backgroundColor: FrameFlowTheme.background,
       body: SafeArea(
@@ -25,17 +27,18 @@ class SavedScreen extends ConsumerWidget {
                 const Center(child: CheckBadge(size: 64)),
                 const SizedBox(height: 18),
                 const Text(
-                  'Saved to Camera Roll',
+                  'Saved to FrameFlow Album',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  flow.selected?.sample == true
-                      ? '$done versions planned from this sample. Choose a Photos video to write files.'
-                      : '$done versions made from your video',
+                  '$done versions generated from your recording',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: FrameFlowTheme.muted, fontSize: 14),
+                  style: const TextStyle(
+                    color: FrameFlowTheme.muted,
+                    fontSize: 14,
+                  ),
                 ),
                 const SizedBox(height: 22),
                 for (final mode in allDeriveModes) ...[
@@ -53,8 +56,11 @@ class SavedScreen extends ConsumerWidget {
                     ),
                     onPressed: () => ref.read(flowProvider).chooseAnother(),
                     child: const Text(
-                      'Choose Another Video',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                      'Record Another',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -69,7 +75,10 @@ class SavedScreen extends ConsumerWidget {
                       shape: const StadiumBorder(),
                     ),
                     onPressed: () => ref.read(flowProvider).viewInPhotos(),
-                    child: const Text('View in Photos', style: TextStyle(fontSize: 16)),
+                    child: const Text(
+                      'View in Photos',
+                      style: TextStyle(fontSize: 16),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -83,7 +92,10 @@ class SavedScreen extends ConsumerWidget {
                       shape: const StadiumBorder(),
                     ),
                     onPressed: () => ref.read(flowProvider).openEdit(),
-                    child: const Text('Edit', style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: const Text(
+                      'Edit',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
               ],
@@ -103,7 +115,9 @@ class _Row extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final flow = ref.watch(flowProvider);
-    final plan = flow.probe == null ? null : flow.planner.planMode(mode, flow.probe!).plan;
+    final plan = flow.probe == null
+        ? null
+        : flow.planner.planMode(mode, flow.probe!).plan;
     final title = switch (mode) {
       DeriveMode.slowMotion => 'Slow Motion',
       DeriveMode.normal => 'Normal Speed',
@@ -113,12 +127,15 @@ class _Row extends ConsumerWidget {
     final detail = plan == null
         ? ''
         : switch (mode) {
-            DeriveMode.slowMotion =>
-              '${formatTimes(plan.sourceFps / (plan.stride * plan.outputFps))}x · every frame',
-            DeriveMode.normal => '${plan.outputFps} fps · every ${ordinal(plan.stride)} frame',
+            DeriveMode.slowMotion => plan.interpolate
+                ? '${formatTimes(plan.effectiveSourceFps / plan.outputFps)}x · smooth interpolated'
+                : '${formatTimes(plan.sourceFps / (plan.stride * plan.outputFps))}x · every frame',
+            DeriveMode.normal =>
+              '${plan.outputFps} fps · every ${ordinal(plan.stride)} frame',
             DeriveMode.timeLapse => '${formatTimes(plan.nominalSpeed)}× faster',
             DeriveMode.cinematic => '${plan.outputFps} fps · motion blur',
           };
+    final job = flow.jobs.jobs.firstWhere((item) => item.mode == mode);
     final failed = flow.tileState(mode) == VersionTileState.failed;
     return Container(
       height: 64,
@@ -134,10 +151,21 @@ class _Row extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                 Text(
-                  failed ? 'Could not save this version' : detail,
-                  style: const TextStyle(color: FrameFlowTheme.muted, fontSize: 12),
+                  title,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  failed ? (job.message ?? 'Could not save this version') : detail,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: FrameFlowTheme.muted,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),

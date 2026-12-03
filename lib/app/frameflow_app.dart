@@ -5,6 +5,7 @@ import '../features/edit/edit_screen.dart';
 import '../features/guide/guide_screen.dart';
 import '../features/pick/pick_screen.dart';
 import '../features/process/creating_screen.dart';
+import '../features/record/record_screen.dart';
 import '../features/saved/saved_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../state/flow_model.dart';
@@ -13,7 +14,7 @@ import 'theme.dart';
 class FrameFlowApp extends StatelessWidget {
   const FrameFlowApp({super.key, this.model});
 
-  /// When set, tests and previews skip the default Photos-backed model.
+  /// Optional model override for tests and custom wiring.
   final FlowModel? model;
 
   @override
@@ -40,6 +41,7 @@ class _Shell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final page = ref.watch(flowProvider).page;
     return switch (page) {
+      AppPage.record => const RecordScreen(),
       AppPage.pick => const PickScreen(),
       AppPage.creating => const CreatingScreen(),
       AppPage.saved => const SavedScreen(),

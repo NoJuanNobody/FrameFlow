@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
-import 'proxy_preview.dart';
 import '../../derive/edit_graph.dart';
+import '../../derive/sampling.dart';
 import '../../state/flow_model.dart';
 import '../voice/voice_sheet.dart';
+import 'proxy_preview.dart';
 
 class EditScreen extends ConsumerWidget {
   const EditScreen({super.key});
@@ -14,7 +15,10 @@ class EditScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final flow = ref.watch(flowProvider);
     final project = flow.editor.project;
-    final playhead = project.duration <= 0 ? 0.0 : (project.duration * 0.2).clamp(0, project.duration);
+    final playhead = project.duration <= 0
+        ? 0.0
+        : (project.duration * 0.2).clamp(0, project.duration);
+    final previewFile = flow.activePreviewPath;
     return Scaffold(
       backgroundColor: FrameFlowTheme.background,
       floatingActionButton: const VoiceMicButton(),
@@ -26,6 +30,11 @@ class EditScreen extends ConsumerWidget {
               child: Row(
                 children: [
                   _CircleButton(
+                    tooltip: 'Back',
+                    icon: Icons.arrow_back,
+                    onTap: () => flow.open(AppPage.saved),
+                  ),
+                  _CircleButton(
                     tooltip: 'Undo',
                     icon: Icons.undo,
                     onTap: flow.editor.canUndo
@@ -35,7 +44,6 @@ class EditScreen extends ConsumerWidget {
                           }
                         : null,
                   ),
-                  const SizedBox(width: 8),
                   _CircleButton(
                     tooltip: 'Redo',
                     icon: Icons.redo,
@@ -50,7 +58,10 @@ class EditScreen extends ConsumerWidget {
                     child: Text(
                       'Edit',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   FilledButton(
@@ -59,9 +70,9 @@ class EditScreen extends ConsumerWidget {
                       backgroundColor: FrameFlowTheme.accent,
                       shape: const StadiumBorder(),
                     ),
-                    onPressed: () {
-                      flow.noteAgent('Export needs a tap. This edit will be saved as an extra file.');
-                      flow.open(AppPage.saved);
+                    onPressed: () async {
+                      final ok = await flow.exportEdit();
+                      if (ok) flow.open(AppPage.saved);
                     },
                     child: const Text('Export'),
                   ),
@@ -72,22 +83,64 @@ class EditScreen extends ConsumerWidget {
             Container(
               height: 180,
               margin: const EdgeInsets.symmetric(horizontal: 24),
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: FrameFlowTheme.track,
                 borderRadius: BorderRadius.circular(18),
               ),
               alignment: Alignment.center,
-              child: flow.previewPath != null
-                  ? ProxyPreview(path: flow.previewPath!)
-                  : IconButton(
-                      key: const Key('play-preview'),
-                      tooltip: 'Play preview',
-                      onPressed: flow.previewBusy ? null : () => flow.makePreview(),
-                      icon: Text(
-                        flow.previewBusy ? 'Making preview…' : 'Preview',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
+              child: previewFile != null
+                  ? ProxyPreview(
+                      key: ValueKey(previewFile),
+                      path: previewFile,
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Record a take to preview it here.',
+                          style: TextStyle(color: FrameFlowTheme.muted),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          key: const Key('go-record'),
+                          onPressed: () => flow.open(AppPage.record),
+                          child: const Text('Go to camera'),
+                        ),
+                      ],
                     ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 36,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      key: const Key('preview-source-master'),
+                      label: const Text('Master'),
+                      selected: flow.activePreviewMode == null,
+                      selectedColor: FrameFlowTheme.accent,
+                      onSelected: (_) => flow.selectPreviewMode(null),
+                    ),
+                  ),
+                  for (final mode in allDeriveModes)
+                    if (flow.derivedPaths.containsKey(mode))
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          key: Key('preview-source-${mode.wireName}'),
+                          label: Text(mode.title),
+                          selected: flow.activePreviewMode == mode,
+                          selectedColor: FrameFlowTheme.accent,
+                          onSelected: (_) => flow.selectPreviewMode(mode),
+                        ),
+                      ),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
@@ -117,18 +170,30 @@ class EditScreen extends ConsumerWidget {
                         scrollDirection: Axis.horizontal,
                         children: [
                           for (final clip in project.clips)
-                            Container(
-                              key: Key('clip-${clip.id}'),
-                              width: 110,
-                              margin: const EdgeInsets.only(right: 8),
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF36507A),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                clip.id,
-                                style: const TextStyle(fontWeight: FontWeight.w700),
+                            GestureDetector(
+                              onTap: () {
+                                try {
+                                  final mode = deriveModeFromName(clip.id);
+                                  if (flow.derivedPaths.containsKey(mode)) {
+                                    flow.selectPreviewMode(mode);
+                                  }
+                                } catch (_) {}
+                              },
+                              child: Container(
+                                key: Key('clip-${clip.id}'),
+                                width: 110,
+                                margin: const EdgeInsets.only(right: 8),
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF36507A),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  clip.id,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
                             ),
                         ],
@@ -151,17 +216,23 @@ class EditScreen extends ConsumerWidget {
                       Row(
                         children: [
                           TextButton(
-                            onPressed: () => flow.editor.nudgeTrim(
-                              project.clips.first.id,
-                              inDelta: 0.1,
-                            ),
+                            onPressed: () {
+                              flow.editor.nudgeTrim(
+                                project.clips.first.id,
+                                inDelta: 0.1,
+                              );
+                              flow.refresh();
+                            },
                             child: const Text('In +0.1'),
                           ),
                           TextButton(
-                            onPressed: () => flow.editor.nudgeTrim(
-                              project.clips.first.id,
-                              outDelta: -0.1,
-                            ),
+                            onPressed: () {
+                              flow.editor.nudgeTrim(
+                                project.clips.first.id,
+                                outDelta: -0.1,
+                              );
+                              flow.refresh();
+                            },
                             child: const Text('Out −0.1'),
                           ),
                         ],
@@ -188,7 +259,9 @@ class EditScreen extends ConsumerWidget {
 }
 
 List<Widget> _tools(FlowModel flow, double playhead) {
-  final clipId = flow.editor.project.clips.isEmpty ? null : flow.editor.project.clips.first.id;
+  final clipId = flow.editor.project.clips.isEmpty
+      ? null
+      : flow.editor.project.clips.first.id;
   void refresh(void Function() action) {
     action();
     flow.refresh();
@@ -211,7 +284,13 @@ List<Widget> _tools(FlowModel flow, double playhead) {
             children: [
               Icon(icon, size: 20),
               const SizedBox(height: 4),
-              Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
         ),
@@ -220,17 +299,63 @@ List<Widget> _tools(FlowModel flow, double playhead) {
   }
 
   return [
-    tool('Speed', Icons.speed, clipId == null ? null : () => refresh(() => flow.editor.setSpeed(clipId, 0.5))),
-    tool('Reverse', Icons.swap_horiz, clipId == null ? null : () => refresh(() => flow.editor.setReverse(clipId, true))),
-    tool('Lens', Icons.lens_outlined, () => refresh(() => flow.editor.addLayer(type: 'lens', effect: 'vignette', start: playhead))),
-    tool('Light', Icons.wb_sunny_outlined, () => refresh(() => flow.editor.addLayer(type: 'adjust', params: {'brightness': 0.1}, start: playhead))),
-    tool('Split', Icons.content_cut, () => refresh(() => flow.editor.splitAt(playhead == 0 ? 1 : playhead))),
-    tool('Trim', Icons.crop, clipId == null ? null : () => refresh(() => flow.editor.trim(clipId, inPoint: 0.2))),
+    tool(
+      'Speed',
+      Icons.speed,
+      clipId == null
+          ? null
+          : () => refresh(() => flow.editor.setSpeed(clipId, 0.5)),
+    ),
+    tool(
+      'Reverse',
+      Icons.swap_horiz,
+      clipId == null
+          ? null
+          : () => refresh(() => flow.editor.setReverse(clipId, true)),
+    ),
+    tool(
+      'Lens',
+      Icons.lens_outlined,
+      () => refresh(
+        () => flow.editor.addLayer(
+          type: 'lens',
+          effect: 'vignette',
+          start: playhead,
+        ),
+      ),
+    ),
+    tool(
+      'Light',
+      Icons.wb_sunny_outlined,
+      () => refresh(
+        () => flow.editor.addLayer(
+          type: 'adjust',
+          params: {'brightness': 0.1},
+          start: playhead,
+        ),
+      ),
+    ),
+    tool(
+      'Split',
+      Icons.content_cut,
+      () => refresh(() => flow.editor.splitAt(playhead == 0 ? 1 : playhead)),
+    ),
+    tool(
+      'Trim',
+      Icons.crop,
+      clipId == null
+          ? null
+          : () => refresh(() => flow.editor.trim(clipId, inPoint: 0.2)),
+    ),
   ];
 }
 
 class _CircleButton extends StatelessWidget {
-  const _CircleButton({required this.tooltip, required this.icon, required this.onTap});
+  const _CircleButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onTap,
+  });
 
   final String tooltip;
   final IconData icon;
@@ -238,11 +363,7 @@ class _CircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onTap,
-      icon: Icon(icon),
-    );
+    return IconButton(tooltip: tooltip, onPressed: onTap, icon: Icon(icon));
   }
 }
 

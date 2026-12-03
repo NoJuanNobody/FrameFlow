@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
-/// Plays the low-resolution proxy made by FFmpegKit.
+/// Plays a recorded master or selected derived version on disk.
 class ProxyPreview extends StatefulWidget {
   const ProxyPreview({super.key, required this.path});
 
@@ -20,23 +20,53 @@ class _ProxyPreviewState extends State<ProxyPreview> {
   @override
   void initState() {
     super.initState();
-    final controller = VideoPlayerController.file(File(widget.path));
+    _load(widget.path);
+  }
+
+  @override
+  void didUpdateWidget(covariant ProxyPreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.path != widget.path) {
+      _controller?.dispose();
+      _controller = null;
+      _failed = false;
+      _load(widget.path);
+    }
+  }
+
+  void _load(String path) {
+    final controller = VideoPlayerController.file(File(path));
     _controller = controller;
-    controller.initialize().then((_) {
-      if (!mounted) return;
-      setState(() {});
-      controller.setLooping(true);
-      controller.play();
-    }).catchError((Object _) {
-      if (!mounted) return;
-      setState(() => _failed = true);
-    });
+    controller
+        .initialize()
+        .then((_) {
+          if (!mounted || _controller != controller) return;
+          setState(() {});
+          controller.setLooping(true);
+          controller.play();
+        })
+        .catchError((Object _) {
+          if (!mounted || _controller != controller) return;
+          setState(() => _failed = true);
+        });
   }
 
   @override
   void dispose() {
     _controller?.dispose();
     super.dispose();
+  }
+
+  void _togglePlay() {
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) return;
+    setState(() {
+      if (controller.value.isPlaying) {
+        controller.pause();
+      } else {
+        controller.play();
+      }
+    });
   }
 
   @override
@@ -46,9 +76,27 @@ class _ProxyPreviewState extends State<ProxyPreview> {
       return Text(_failed ? 'Preview is not ready' : 'Loading preview…');
     }
     final ratio = controller.value.aspectRatio;
-    return AspectRatio(
-      aspectRatio: ratio == 0 ? 16 / 9 : ratio,
-      child: VideoPlayer(controller),
+    return GestureDetector(
+      key: const Key('preview-toggle'),
+      onTap: _togglePlay,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          AspectRatio(
+            aspectRatio: ratio == 0 ? 16 / 9 : ratio,
+            child: VideoPlayer(controller),
+          ),
+          if (!controller.value.isPlaying)
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: const BoxDecoration(
+                color: Color(0x99000000),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.play_arrow, color: Colors.white, size: 32),
+            ),
+        ],
+      ),
     );
   }
 }
