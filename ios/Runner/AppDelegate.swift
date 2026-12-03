@@ -669,6 +669,11 @@ final class BackgroundBridge {
     try? BGTaskScheduler.shared.submit(request)
   }
 
+  private var continuedStorage: AnyObject?
+
   @available(iOS 26.0, *)
-  private var continued: BGContinuedProcessingTask?
+  private var continued: BGContinuedProcessingTask? {
+    get { continuedStorage as? BGContinuedProcessingTask }
+    set { continuedStorage = newValue }
+  }
 }
