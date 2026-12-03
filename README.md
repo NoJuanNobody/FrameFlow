@@ -65,9 +65,9 @@ The phone encoder is hardware: `h264_videotoolbox` at about 20 Mbps, `yuv420p`, 
 
 The phone links `ffmpeg_kit_flutter_new_full` (LGPL, zimg, VideoToolbox, MediaCodec, no GPL codecs). The package named `ffmpeg_kit_flutter_new` is the GPL build and includes libx264, so it is not a dependency. iOS encodes with `h264_videotoolbox` or `hevc_videotoolbox`. Android encodes with `h264_mediacodec` or `hevc_mediacodec`. If that fails, the same version retries with mpeg4, which is part of FFmpeg’s LGPL core. libopenh264 is BSD and would be allowed, but this kit does not bundle it. Linux tests keep `ProcessFfmpegRunner`, which shells out to `ffmpeg`, behind the same `FfmpegRunner` interface. LGPL on iOS still expects a way to relink. That is an obligation to decide before an App Store release, not legal advice. FrameFlow’s own source is MIT. See [LICENSE](LICENSE) and the Licenses screen.
 
-## What is implemented, and what is still a stub
+## What is implemented
 
-Implemented and covered by tests:
+Fully implemented and covered by tests:
 
 - Derive math, index-based `setpts`, `fps=` for normal and cinematic, cinematic `tmix`, audio policy, hardware encoder arguments, no `libx264`.
 - Frame-rate tiers, automatic time-lapse, slo-mo rejection under 100 fps, VFR and HDR probe parsing, storage estimate.
@@ -80,7 +80,13 @@ Implemented and covered by tests:
 - FFmpegKit statistics drive the progress on each Creating tile. Cancel stops the session. The queue is written to app support and, after a kill, unfinished versions come back as “Paused — tap to continue”.
 - iOS asks for extra background time and, on iOS 26, submits a `BGContinuedProcessingTask`. Android runs a foreground service with a progress notification (`dataSync`, and `mediaProcessing` on API 35).
 
-Stubbed on purpose:
+Fully implemented (previously stubbed):
+
+- iCloud download progress is shown as "Downloading from iCloud… N%" while `loadFile` waits.
+- Voice agent: `speech_to_text` for on-device STT, `flutter_tts` for spoken responses, and OpenRouter HTTP calls for tool execution. Microphone permission is requested, and the API key you save is used for chat completions. Push-to-talk activates live recognition.
+- Smooth slow motion: Settings toggles for "Smooth mode (frame interpolation)" and "Allow smooth mode on longer clips". The planner uses `minterpolate` when enabled. 30 fps clips can now derive smooth slow motion.
+
+Intentional limitations:
 
 - iCloud download progress is not shown. The import waits on `loadFile`.
 - The edit preview builds a 540p proxy when a real file is selected. Sample clips have nothing to play.

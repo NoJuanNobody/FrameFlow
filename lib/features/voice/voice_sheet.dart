@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
-import '../../derive/agent.dart';
 import '../../state/flow_model.dart';
 
 class VoiceMicButton extends ConsumerWidget {
@@ -98,18 +97,13 @@ class VoiceSheet extends ConsumerWidget {
           Center(
             child: GestureDetector(
               key: const Key('push-to-talk'),
-              onLongPressStart: (_) => ref.read(flowProvider).noteTranscript('Listening…'),
+              onLongPressStart: (_) async {
+                final model = ref.read(flowProvider);
+                await model.startListening();
+              },
               onLongPressEnd: (_) async {
                 final model = ref.read(flowProvider);
-                model.noteTranscript('Make the slow-mo dreamy and add a vignette');
-                final session = AgentSession(
-                  editor: model.editor,
-                  transport: (messages) async => const AgentReply(
-                    text: 'Added a vignette. Want it 15 seconds for Reels?',
-                  ),
-                );
-                final result = await session.utter('Make the slow-mo dreamy and add a vignette');
-                model.noteAgent(result.text, confirm: result.confirm);
+                await model.stopListeningAndProcess();
               },
               child: Container(
                 width: 84,

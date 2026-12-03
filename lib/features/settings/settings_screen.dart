@@ -112,6 +112,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             value: flow.hdrOutput,
             onChanged: (value) => ref.read(flowProvider).setHdr(value),
           ),
+          const Divider(height: 32),
+          const Text('Slow motion', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Smooth mode (frame interpolation)'),
+            subtitle: const Text(
+              'Off by default. When on, 30 fps clips interpolate frames for smooth slow motion. '
+              'Limited to clips of 5 seconds or less. Encoding is slower.',
+            ),
+            value: flow.smoothSlowMotion,
+            onChanged: (value) => ref.read(flowProvider).setSmoothSlowMotion(value),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Allow smooth mode on longer clips'),
+            subtitle: const Text('Removes the 5 second limit. Very slow.'),
+            value: flow.allowLongSmooth,
+            onChanged: (value) => ref.read(flowProvider).setAllowLongSmooth(value),
+          ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Licenses'),

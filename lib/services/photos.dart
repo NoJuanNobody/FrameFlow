@@ -14,14 +14,14 @@ abstract class PhotosSource {
   const PhotosSource();
 
   /// Original file only. Never the Photos-transcoded playback file.
-  Future<LibraryClip?> pickOriginal();
+  Future<LibraryClip?> pickOriginal({void Function(double)? onProgress});
 }
 
 class PluginPhotosSource implements PhotosSource {
   const PluginPhotosSource();
 
   @override
-  Future<LibraryClip?> pickOriginal() async {
+  Future<LibraryClip?> pickOriginal({void Function(double)? onProgress}) async {
     final permission = await PhotoManager.requestPermissionExtend();
     if (!permission.hasAccess) {
       throw StateError('Photo library access was denied.');
@@ -34,7 +34,20 @@ class PluginPhotosSource implements PhotosSource {
     final assets = await albums.first.getAssetListPaged(page: 0, size: 30);
     if (assets.isEmpty) return null;
     final asset = assets.first;
-    final file = await asset.loadFile(isOrigin: true);
+    
+    // Report iCloud download progress when a callback is provided
+    PMProgressHandler? progressHandler;
+    if (onProgress != null) {
+      progressHandler = PMProgressHandler();
+      progressHandler.stream.listen((state) {
+        onProgress(state.progress);
+      });
+    }
+    
+    final file = await asset.loadFile(
+      isOrigin: true,
+      progressHandler: progressHandler,
+    );
     if (file == null) return null;
     final slow = _looksSlowMotion(asset);
     final probe = await probeMediaFile(file.path, photosSlowMotion: slow);

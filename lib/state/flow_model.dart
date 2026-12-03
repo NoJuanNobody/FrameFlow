@@ -1,8 +1,14 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:http/http.dart' as http;
+import 'package:speech_to_text/speech_to_text.dart';
 
+import '../derive/agent.dart';
 import '../derive/encoders.dart';
 import '../derive/edit_project.dart';
 import '../derive/effects.dart';
@@ -50,6 +56,29 @@ class FlowModel extends ChangeNotifier {
     if (restored != null) {
       _applyCheckpoint(restored.interrupted());
     }
+    _initSpeech();
+  }
+
+  SpeechToText? _speech;
+  FlutterTts? _tts;
+  var _speechInitialized = false;
+
+  Future<void> _initSpeech() async {
+    try {
+      // Only initialize if WidgetsBinding is available (not in tests)
+      if (WidgetsBinding.instance == null) return;
+      
+      _speech = SpeechToText();
+      _tts = FlutterTts();
+      
+      _speechInitialized = await _speech!.initialize(
+        onError: (error) => debugPrint('Speech error: $error'),
+        onStatus: (status) => debugPrint('Speech status: $status'),
+      );
+    } catch (error) {
+      debugPrint('Speech initialization failed: $error');
+      _speechInitialized = false;
+    }
   }
 
   final List<LibraryClip> recent;
@@ -60,7 +89,11 @@ class FlowModel extends ChangeNotifier {
   final PhotosSource photos;
   final ProcessingSession session;
   final void Function(DeriveCheckpoint checkpoint)? persist;
-  final DerivePlanner planner = const DerivePlanner();
+  
+  DerivePlanner get planner => DerivePlanner(
+    smoothSlowMotion: smoothSlowMotion,
+    allowLongSmooth: allowLongSmooth,
+  );
 
   AppPage page = AppPage.pick;
   LibraryClip? selected;
@@ -73,6 +106,8 @@ class FlowModel extends ChangeNotifier {
   final Map<DeriveMode, List<EffectSpec>> effects = {};
   final List<EffectPreset> presets = [dreamySlowMo];
   bool hdrOutput = false;
+  bool smoothSlowMotion = false;
+  bool allowLongSmooth = false;
   String agentModel = '';
   bool cloudStt = false;
   bool spendCap = false;
@@ -143,7 +178,16 @@ class FlowModel extends ChangeNotifier {
 
   Future<void> chooseFromPhotos() async {
     try {
-      final picked = await photos.pickOriginal();
+      banner = 'Loading…';
+      notifyListeners();
+      
+      final picked = await photos.pickOriginal(
+        onProgress: (percent) {
+          banner = 'Downloading from iCloud… ${(percent * 100).round()}%';
+          notifyListeners();
+        },
+      );
+      
       if (picked == null) {
         banner = 'No video was selected.';
         notifyListeners();
@@ -521,6 +565,16 @@ class FlowModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setSmoothSlowMotion(bool value) {
+    smoothSlowMotion = value;
+    notifyListeners();
+  }
+
+  void setAllowLongSmooth(bool value) {
+    allowLongSmooth = value;
+    notifyListeners();
+  }
+
   void setCloudStt(bool value) {
     cloudStt = value;
     notifyListeners();
@@ -562,6 +616,208 @@ class FlowModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> startListening() async {
+    if (_speech == null || !_speechInitialized) {
+      noteTranscript('Speech recognition is not available.');
+      return;
+    }
+    
+    transcript = 'Listening…';
+    agentReply = null;
+    pendingConfirm = null;
+    notifyListeners();
+    
+    await _speech!.listen(
+      onResult: (result) {
+        if (result.finalResult) {
+          transcript = result.recognizedWords;
+          notifyListeners();
+        }
+      },
+      listenOptions: SpeechListenOptions(
+        listenFor: const Duration(seconds: 30),
+        pauseFor: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  Future<void> stopListeningAndProcess() async {
+    await _speech?.stop();
+    
+    final userText = transcript ?? '';
+    if (userText.isEmpty || userText == 'Listening…') {
+      transcript = 'No speech detected.';
+      notifyListeners();
+      return;
+    }
+
+    // Process the transcript with the agent
+    try {
+      final key = await secrets.readKey();
+      if (key == null || key.isEmpty) {
+        noteAgent('No API key saved. Please set your OpenRouter key in Settings.');
+        return;
+      }
+
+      final session = AgentSession(
+        editor: editor,
+        transport: (messages) => _callOpenRouter(messages, key),
+      );
+      
+      final result = await session.utter(userText);
+      noteAgent(result.text, confirm: result.confirm);
+      
+      // Speak the response if TTS is available
+      await _speak(result.text);
+      
+    } catch (error) {
+      noteAgent('Agent error: $error');
+    }
+  }
+
+  Future<AgentReply> _callOpenRouter(List<Map<String, Object?>> messages, String apiKey) async {
+    if (!isPinnedOpenRouterUrl(openRouterChatUrl)) {
+      return const AgentReply(text: 'Invalid OpenRouter URL.');
+    }
+
+    final response = await http.post(
+      Uri.parse(openRouterChatUrl),
+      headers: {
+        'Authorization': 'Bearer $apiKey',
+        'Content-Type': 'application/json',
+        'HTTP-Referer': 'https://github.com/NoJuanNobody/FrameFlow',
+        'X-Title': 'FrameFlow',
+      },
+      body: jsonEncode({
+        'model': agentModel.isNotEmpty ? agentModel : 'anthropic/claude-3.5-sonnet',
+        'messages': messages,
+        'tools': _agentTools(),
+        'max_tokens': 2000,
+      }),
+    );
+
+    if (response.statusCode != 200) {
+      return AgentReply(text: 'OpenRouter error: ${response.statusCode} ${response.body}');
+    }
+
+    final data = jsonDecode(response.body) as Map<String, Object?>;
+    final choices = data['choices'] as List?;
+    if (choices == null || choices.isEmpty) {
+      return const AgentReply(text: 'No response from model.');
+    }
+
+    final message = (choices.first as Map)['message'] as Map?;
+    final content = message?['content'] as String? ?? '';
+    final toolCalls = message?['tool_calls'] as List?;
+
+    return AgentReply(
+      text: content,
+      calls: toolCalls?.map((call) {
+        final callMap = call as Map;
+        return ToolCall(
+          id: callMap['id'] as String,
+          name: (callMap['function'] as Map)['name'] as String,
+          arguments: jsonDecode((callMap['function'] as Map)['arguments'] as String) as Map<String, Object?>,
+        );
+      }).toList() ?? [],
+    );
+  }
+
+  List<Map<String, Object?>> _agentTools() {
+    return [
+      {
+        'type': 'function',
+        'function': {
+          'name': 'get_project',
+          'description': 'Get the current timeline project state.',
+          'parameters': {'type': 'object', 'properties': {}},
+        },
+      },
+      {
+        'type': 'function',
+        'function': {
+          'name': 'trim',
+          'description': 'Trim a clip by setting its in and out points in seconds.',
+          'parameters': {
+            'type': 'object',
+            'properties': {
+              'clip': {'type': 'string', 'description': 'Clip ID'},
+              'in': {'type': 'number', 'description': 'In point in seconds'},
+              'out': {'type': 'number', 'description': 'Out point in seconds'},
+            },
+            'required': ['clip'],
+          },
+        },
+      },
+      {
+        'type': 'function',
+        'function': {
+          'name': 'split',
+          'description': 'Split the timeline at a time in seconds.',
+          'parameters': {
+            'type': 'object',
+            'properties': {
+              't': {'type': 'number', 'description': 'Time in seconds'},
+            },
+            'required': ['t'],
+          },
+        },
+      },
+      {
+        'type': 'function',
+        'function': {
+          'name': 'add_layer',
+          'description': 'Add a lens or adjustment layer to the timeline.',
+          'parameters': {
+            'type': 'object',
+            'properties': {
+              'type': {'type': 'string', 'description': 'Layer type: lens or adjust'},
+              'effect': {'type': 'string', 'description': 'Effect name like vignette'},
+              'start': {'type': 'number', 'description': 'Start time in seconds'},
+              'end': {'type': 'number', 'description': 'End time in seconds'},
+            },
+            'required': ['type'],
+          },
+        },
+      },
+      {
+        'type': 'function',
+        'function': {
+          'name': 'undo',
+          'description': 'Undo the last timeline change.',
+          'parameters': {'type': 'object', 'properties': {}},
+        },
+      },
+      {
+        'type': 'function',
+        'function': {
+          'name': 'redo',
+          'description': 'Redo the last undone change.',
+          'parameters': {'type': 'object', 'properties': {}},
+        },
+      },
+      {
+        'type': 'function',
+        'function': {
+          'name': 'export',
+          'description': 'Export the edited project. Requires tap confirmation.',
+          'parameters': {'type': 'object', 'properties': {}},
+        },
+      },
+    ];
+  }
+
+  Future<void> _speak(String text) async {
+    if (_tts == null) return;
+    try {
+      // Remove any markdown or special formatting for TTS
+      final cleaned = text.replaceAll(RegExp(r'[*_`#]'), '');
+      await _tts!.speak(cleaned);
+    } catch (error) {
+      debugPrint('TTS error: $error');
+    }
+  }
+
   VersionTileState tileState(DeriveMode mode) {
     final job = jobs.jobs.firstWhere((item) => item.mode == mode);
     return switch (job.status) {
@@ -580,6 +836,13 @@ class FlowModel extends ChangeNotifier {
       (effects[mode] ?? const <EffectSpec>[]).where((effect) => effect.enabled).length;
 
   FpsTierInfo? get tier => probe == null ? null : planner.assess(probe!);
+
+  @override
+  void dispose() {
+    _speech?.cancel();
+    _tts?.stop();
+    super.dispose();
+  }
 }
 
 String _stem(LibraryClip? clip) {
