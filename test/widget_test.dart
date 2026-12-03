@@ -75,13 +75,35 @@ void main() {
         findsOneWidget,
       );
 
-      // Open Edit screen and verify no dead Preview button
+      // Open Edit screen and verify real interactive timeline controls
       await tester.tap(find.byKey(const Key('open-edit')));
       await tester.pump();
       expect(find.text('Edit'), findsOneWidget);
       expect(find.byKey(const Key('play-preview')), findsNothing);
       expect(find.byKey(const Key('preview-source-master')), findsOneWidget);
       expect(find.byKey(const Key('preview-source-slow')), findsOneWidget);
+      expect(find.byKey(const Key('playhead-slider')), findsOneWidget);
+
+      // Speed tool inspector updates the selected clip
+      await tester.tap(find.byKey(const Key('tool-Speed')));
+      await tester.pump();
+      expect(find.byKey(const Key('edit-inspector')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('speed-0.5')));
+      await tester.pump();
+      expect(model.editor.project.clips.first.speed, 0.5);
+
+      // Reverse toggles on/off
+      await tester.tap(find.byKey(const Key('tool-Reverse')));
+      await tester.pump();
+      expect(model.editor.project.clips.first.reverse, isTrue);
+
+      // Lens inspector adds a real lens layer
+      await tester.tap(find.byKey(const Key('tool-Lens')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('lens-fisheye')));
+      await tester.pump();
+      expect(model.editor.project.layers, hasLength(1));
+      expect(model.editor.project.layers.first.effect, 'fisheye');
     } finally {
       semantics.dispose();
     }

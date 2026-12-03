@@ -214,6 +214,7 @@ class FlowModel extends ChangeNotifier {
   DeriveMode? activePreviewMode;
   String? previewPath;
   bool previewBusy = false;
+  bool exportBusy = false;
   String? lastExportedEditPath;
   int _generation = 0;
   var _cancelRequested = false;
@@ -751,55 +752,62 @@ class FlowModel extends ChangeNotifier {
       noteAgent('Nothing on the timeline to export.');
       return false;
     }
-    final inputs = <String>[
-      for (final clip in project.clips) clip.src,
-    ];
-    final graph = editFilterGraph(project);
-    final directory = Directory.systemTemp.createTempSync('frameflow-edit');
-    final stem = _stem(selected);
-    final outputPath = joinPath(directory.path, 'FrameFlow_${stem}_edit.mp4');
-    final encoder = encodersFor(currentEncodePlatform()).h264;
-    final args = <String>[
-      '-hide_banner',
-      '-y',
-      for (final input in inputs) ...['-i', input],
-      '-filter_complex',
-      graph,
-      '-map',
-      '[vout]',
-      '-an',
-      '-c:v',
-      encoder,
-      '-b:v',
-      '20M',
-      '-pix_fmt',
-      'yuv420p',
-      '-movflags',
-      '+faststart',
-      outputPath,
-    ];
-
-    final result = await runner.runArguments(args);
-    if (!result.ok) {
-      final msg = result.stderr.isEmpty
-          ? 'Export failed.'
-          : 'Export failed: ${result.stderr}';
-      noteAgent(msg);
-      return false;
-    }
-
+    exportBusy = true;
+    notifyListeners();
     try {
-      await gallery.ensureAccess();
-      await gallery.saveVideo(outputPath);
-      lastExportedEditPath = outputPath;
-      noteAgent('Exported edit to the FrameFlow album.');
-      return true;
-    } on GalleryAccessDenied {
-      noteAgent('Photo library access was denied, so the edit was not saved.');
-      return false;
-    } catch (error) {
-      noteAgent('Could not save exported edit: $error');
-      return false;
+      final inputs = <String>[
+        for (final clip in project.clips) clip.src,
+      ];
+      final graph = editFilterGraph(project);
+      final directory = Directory.systemTemp.createTempSync('frameflow-edit');
+      final stem = _stem(selected);
+      final outputPath = joinPath(directory.path, 'FrameFlow_${stem}_edit.mp4');
+      final encoder = encodersFor(currentEncodePlatform()).h264;
+      final args = <String>[
+        '-hide_banner',
+        '-y',
+        for (final input in inputs) ...['-i', input],
+        '-filter_complex',
+        graph,
+        '-map',
+        '[vout]',
+        '-an',
+        '-c:v',
+        encoder,
+        '-b:v',
+        '20M',
+        '-pix_fmt',
+        'yuv420p',
+        '-movflags',
+        '+faststart',
+        outputPath,
+      ];
+
+      final result = await runner.runArguments(args);
+      if (!result.ok) {
+        final msg = result.stderr.isEmpty
+            ? 'Export failed.'
+            : 'Export failed: ${result.stderr}';
+        noteAgent(msg);
+        return false;
+      }
+
+      try {
+        await gallery.ensureAccess();
+        await gallery.saveVideo(outputPath);
+        lastExportedEditPath = outputPath;
+        noteAgent('Exported edit to the FrameFlow album.');
+        return true;
+      } on GalleryAccessDenied {
+        noteAgent('Photo library access was denied, so the edit was not saved.');
+        return false;
+      } catch (error) {
+        noteAgent('Could not save exported edit: $error');
+        return false;
+      }
+    } finally {
+      exportBusy = false;
+      notifyListeners();
     }
   }
 
@@ -903,7 +911,9 @@ class FlowModel extends ChangeNotifier {
   void _loadEdit({bool reset = false}) {
     if (!reset && editor.project.clips.isNotEmpty) return;
     final versions = <String, String>{};
+    final durations = <String, double>{};
     final stem = _stem(selected);
+    final clipProbe = probe;
     for (final mode in allDeriveModes) {
       final realPath = derivedPaths[mode];
       if (realPath != null && realPath.isNotEmpty) {
@@ -913,8 +923,14 @@ class FlowModel extends ChangeNotifier {
       } else {
         versions[mode.wireName] = frameFlowOutputName(stem, mode);
       }
+      if (clipProbe != null) {
+        final secs = planner.planMode(mode, clipProbe).outputSeconds(clipProbe);
+        if (secs != null && secs > 0.2) {
+          durations[mode.wireName] = secs;
+        }
+      }
     }
-    editor.loadVersions(versions);
+    editor.loadVersions(versions, durations: durations);
   }
 
   void setHdr(bool value) {
