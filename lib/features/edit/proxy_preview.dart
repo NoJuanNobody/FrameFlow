@@ -3,13 +3,24 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
-/// Plays a recorded master or selected derived version on disk, with tap-to-pause
-/// and a compact playback progress bar + timecode so durations are clear.
+/// Plays a recorded master or selected derived version on disk.
+///
+/// In standalone mode ([externalPlaying] is null), auto-plays and shows an
+/// inline playback bar. In timeline-synced mode ([externalPlaying] is set),
+/// playback state and seek position are driven by the NLE timeline playhead.
 class ProxyPreview extends StatefulWidget {
-  const ProxyPreview({super.key, required this.path, this.showControls = true});
+  const ProxyPreview({
+    super.key,
+    required this.path,
+    this.showControls = true,
+    this.externalPlaying,
+    this.seekSeconds,
+  });
 
   final String path;
   final bool showControls;
+  final bool? externalPlaying;
+  final double? seekSeconds;
 
   @override
   State<ProxyPreview> createState() => _ProxyPreviewState();
@@ -18,6 +29,7 @@ class ProxyPreview extends StatefulWidget {
 class _ProxyPreviewState extends State<ProxyPreview> {
   VideoPlayerController? _controller;
   var _failed = false;
+  DateTime _lastSeekAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   void initState() {
@@ -32,6 +44,33 @@ class _ProxyPreviewState extends State<ProxyPreview> {
       _disposeController();
       _failed = false;
       _load(widget.path);
+      return;
+    }
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) return;
+
+    if (widget.externalPlaying != null &&
+        widget.externalPlaying != oldWidget.externalPlaying) {
+      if (widget.externalPlaying!) {
+        controller.play();
+      } else {
+        controller.pause();
+      }
+    }
+
+    if (widget.seekSeconds != null &&
+        widget.seekSeconds != oldWidget.seekSeconds &&
+        widget.externalPlaying != true) {
+      final now = DateTime.now();
+      if (now.difference(_lastSeekAt) >= const Duration(milliseconds: 80)) {
+        _lastSeekAt = now;
+        final durMs = controller.value.duration.inMilliseconds;
+        final targetMs = (widget.seekSeconds! * 1000).round().clamp(
+          0,
+          durMs > 0 ? durMs : 0,
+        );
+        controller.seekTo(Duration(milliseconds: targetMs));
+      }
     }
   }
 
@@ -55,7 +94,17 @@ class _ProxyPreviewState extends State<ProxyPreview> {
           if (!mounted || _controller != controller) return;
           setState(() {});
           controller.setLooping(true);
-          controller.play();
+          if (widget.seekSeconds != null && widget.seekSeconds! > 0) {
+            final durMs = controller.value.duration.inMilliseconds;
+            final targetMs = (widget.seekSeconds! * 1000).round().clamp(
+              0,
+              durMs > 0 ? durMs : 0,
+            );
+            controller.seekTo(Duration(milliseconds: targetMs));
+          }
+          if (widget.externalPlaying ?? true) {
+            controller.play();
+          }
         })
         .catchError((Object _) {
           if (!mounted || _controller != controller) return;
@@ -70,6 +119,7 @@ class _ProxyPreviewState extends State<ProxyPreview> {
   }
 
   void _togglePlay() {
+    if (widget.externalPlaying != null) return;
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) return;
     setState(() {
@@ -85,12 +135,18 @@ class _ProxyPreviewState extends State<ProxyPreview> {
   Widget build(BuildContext context) {
     final controller = _controller;
     if (_failed || controller == null || !controller.value.isInitialized) {
-      return Text(_failed ? 'Preview is not ready' : 'Loading preview…');
+      return Text(
+        _failed ? 'Preview is not ready' : 'Loading preview…',
+        style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 13),
+      );
     }
     final value = controller.value;
     final ratio = value.aspectRatio;
     final totalMs = value.duration.inMilliseconds;
-    final posMs = value.position.inMilliseconds.clamp(0, totalMs > 0 ? totalMs : 1);
+    final posMs = value.position.inMilliseconds.clamp(
+      0,
+      totalMs > 0 ? totalMs : 1,
+    );
     final progress = totalMs > 0 ? posMs / totalMs : 0.0;
 
     return GestureDetector(
@@ -103,7 +159,7 @@ class _ProxyPreviewState extends State<ProxyPreview> {
             aspectRatio: ratio == 0 ? 16 / 9 : ratio,
             child: VideoPlayer(controller),
           ),
-          if (!value.isPlaying)
+          if (widget.showControls && !value.isPlaying)
             Container(
               padding: const EdgeInsets.all(10),
               decoration: const BoxDecoration(
