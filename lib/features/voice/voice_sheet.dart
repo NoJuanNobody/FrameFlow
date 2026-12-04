@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
-import '../../derive/agent.dart';
 import '../../state/flow_model.dart';
 
 class VoiceMicButton extends ConsumerWidget {
@@ -42,13 +41,21 @@ class VoiceSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final flow = ref.watch(flowProvider);
+    final confirmLabel = switch (flow.pendingConfirm) {
+      'export' => 'Tap to confirm export',
+      'delete' => 'Tap to confirm delete',
+      _ => 'Tap to confirm',
+    };
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Voice agent', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+          const Text(
+            'Voice agent',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 8),
           const Text(
             'Hold the mic, then release. Speech stays on this device unless cloud transcription is on.',
@@ -86,11 +93,13 @@ class VoiceSheet extends ConsumerWidget {
               width: double.infinity,
               child: FilledButton(
                 key: const Key('confirm-tap'),
-                style: FilledButton.styleFrom(backgroundColor: FrameFlowTheme.accent),
-                onPressed: () {
-                  flow.noteAgent('Confirmed with a tap. Voice alone cannot export or delete.');
+                style: FilledButton.styleFrom(
+                  backgroundColor: FrameFlowTheme.accent,
+                ),
+                onPressed: () async {
+                  await ref.read(flowProvider).confirmPendingAction();
                 },
-                child: const Text('Tap to confirm'),
+                child: Text(confirmLabel),
               ),
             ),
           ],
@@ -98,30 +107,31 @@ class VoiceSheet extends ConsumerWidget {
           Center(
             child: GestureDetector(
               key: const Key('push-to-talk'),
-              onLongPressStart: (_) => ref.read(flowProvider).noteTranscript('Listening…'),
+              onLongPressStart: (_) async {
+                final model = ref.read(flowProvider);
+                await model.startListening();
+              },
               onLongPressEnd: (_) async {
                 final model = ref.read(flowProvider);
-                model.noteTranscript('Make the slow-mo dreamy and add a vignette');
-                final session = AgentSession(
-                  editor: model.editor,
-                  transport: (messages) async => const AgentReply(
-                    text: 'Added a vignette. Want it 15 seconds for Reels?',
-                  ),
-                );
-                final result = await session.utter('Make the slow-mo dreamy and add a vignette');
-                model.noteAgent(result.text, confirm: result.confirm);
+                await model.stopListeningAndProcess();
               },
               child: Container(
                 width: 84,
                 height: 84,
-                decoration: const BoxDecoration(color: FrameFlowTheme.accent, shape: BoxShape.circle),
+                decoration: const BoxDecoration(
+                  color: FrameFlowTheme.accent,
+                  shape: BoxShape.circle,
+                ),
                 child: const Icon(Icons.mic, color: Colors.white, size: 36),
               ),
             ),
           ),
           const SizedBox(height: 8),
           const Center(
-            child: Text('Hold to talk', style: TextStyle(color: FrameFlowTheme.muted)),
+            child: Text(
+              'Hold to talk',
+              style: TextStyle(color: FrameFlowTheme.muted),
+            ),
           ),
         ],
       ),

@@ -65,6 +65,8 @@ class SamplingPlan {
     required this.outputFps,
     required this.stride,
     this.timeLapseFactor,
+    this.interpolate = false,
+    this.interpolatedFps,
   });
 
   final DeriveMode mode;
@@ -77,8 +79,19 @@ class SamplingPlan {
   /// Set only for [DeriveMode.timeLapse].
   final int? timeLapseFactor;
 
+  /// When true on [DeriveMode.slowMotion], ffmpeg synthesizes intermediate
+  /// frames with `minterpolate` up to [interpolatedFps] before retiming.
+  final bool interpolate;
+
+  /// Target frame rate for `minterpolate` before slowing down to [outputFps].
+  final int? interpolatedFps;
+
+  /// Effective frame rate feeding the retimer (interpolated rate when smooth).
+  int get effectiveSourceFps =>
+      interpolate && interpolatedFps != null ? interpolatedFps! : sourceFps;
+
   /// Playback speed relative to real time. 1 is real time, 8 is 8× fast.
-  double get nominalSpeed => stride * outputFps / sourceFps;
+  double get nominalSpeed => stride * outputFps / effectiveSourceFps;
 
   /// True when integer stride lands on the speed this mode asked for.
   bool get isExact {
@@ -101,7 +114,7 @@ class SamplingPlan {
       return 'Real time · $rate';
     }
     if (speed < 1) {
-      final slower = sourceFps / (stride * outputFps);
+      final slower = effectiveSourceFps / (stride * outputFps);
       return '${formatTimes(slower)}× slower · $rate';
     }
     return '${formatTimes(speed)}× faster · $rate';
@@ -132,6 +145,10 @@ class SamplingPlan {
 
   /// Duration of the derived file if each kept frame is shown at [outputFps].
   double outputDurationSeconds(int sourceFrameCount) {
+    if (interpolate && interpolatedFps != null && sourceFps > 0) {
+      final synthesized = (sourceFrameCount * interpolatedFps! / sourceFps).round();
+      return synthesized / outputFps;
+    }
     return keptFrameCount(sourceFrameCount) / outputFps;
   }
 }
@@ -146,6 +163,8 @@ SamplingPlan planDerivation({
   required int sourceFps,
   int? outputFps,
   int timeLapseFactor = 8,
+  bool interpolate = false,
+  int? interpolatedFps,
 }) {
   if (sourceFps <= 0) {
     throw ArgumentError.value(sourceFps, 'sourceFps', 'must be positive');
@@ -165,7 +184,11 @@ SamplingPlan planDerivation({
   if (resolvedOutput <= 0) {
     throw ArgumentError.value(resolvedOutput, 'outputFps', 'must be positive');
   }
-  if (resolvedOutput > sourceFps &&
+  final effectiveSource =
+      interpolate && mode == DeriveMode.slowMotion
+          ? (interpolatedFps ?? 120)
+          : sourceFps;
+  if (resolvedOutput > effectiveSource &&
       mode != DeriveMode.normal &&
       mode != DeriveMode.cinematic) {
     throw ArgumentError(
@@ -191,6 +214,10 @@ SamplingPlan planDerivation({
     outputFps: resolvedOutput,
     stride: stride < 1 ? 1 : stride,
     timeLapseFactor: mode == DeriveMode.timeLapse ? timeLapseFactor : null,
+    interpolate: interpolate && mode == DeriveMode.slowMotion,
+    interpolatedFps: interpolate && mode == DeriveMode.slowMotion
+        ? effectiveSource
+        : null,
   );
 }
 

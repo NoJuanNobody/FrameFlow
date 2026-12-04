@@ -236,7 +236,7 @@ class DerivePlanner {
     }
     final factor =
         timeLapseFactor ?? automaticTimeLapseSpeed(clip.duration).round().clamp(2, 15);
-    final outputFps = mode == DeriveMode.slowMotion && clip.frameRate < 30
+    final outputFps = mode == DeriveMode.slowMotion && !smooth && clip.frameRate < 30
         ? clip.frameRate
         : null;
     final sampling = planDerivation(
@@ -244,6 +244,8 @@ class DerivePlanner {
       sourceFps: clip.frameRate,
       outputFps: outputFps,
       timeLapseFactor: factor,
+      interpolate: smooth,
+      interpolatedFps: smooth ? 120 : null,
     );
     if (smooth) {
       warning = '${warning ?? ''} Smooth mode will interpolate frames.'.trim();

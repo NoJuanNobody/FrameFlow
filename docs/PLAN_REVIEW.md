@@ -1,4 +1,7 @@
 # FrameFlow implementation plan — soundness and thoroughness review
+
+> **Scope note:** This review evaluated the original Nov 4, 2026 Photos-import-only plan. FrameFlow has since been re-scoped to a **record-first** app launching on `RecordScreen` with in-app high-frame-rate camera recording (`720p@240`, `1080p@120/240`, `4K@60`), automatic 4-format derivation to the `FrameFlow` album, an in-app artifact viewer on `SavedScreen`, a pro mobile NLE `EditScreen`, smooth slow motion (`minterpolate`), Apple Vision / ML Kit Subject Segmentation background blur (failing clearly when unavailable), golden HLG/VFR/30 fps binary fixtures verified end-to-end with `ffprobe` (`test/export/golden_media_test.dart`), and a live voice agent with tap-to-confirm `export`/`delete`. Photos/Files import remains supported alongside camera capture (iCloud download progress was dropped in the record-first re-scope). See [README.md](../README.md) for current behavior.
+
 Reviewed: /workspace/frameflow-plan.md (Nov 4, 2026). Package versions and ffmpeg filter capabilities were checked against pub.dev, the ffmpeg-filters docs and a local `ffmpeg -filters` (7.1.5) on Nov 4, 2026. Points marked **[verify]** are educated expectations. They weren't confirmed from a primary source and should be checked in the spike.
 
 ## Verdict

@@ -99,10 +99,13 @@ class AutoDerivePipeline implements DeriveSaver {
     final failed = <FailedDerivative>[];
 
     for (final mode in selected) {
+      final smooth = mode == DeriveMode.slowMotion && master.sourceFps < 100;
       final plan = planDerivation(
         mode: mode,
         sourceFps: master.sourceFps,
         timeLapseFactor: timeLapseFactor,
+        interpolate: smooth,
+        interpolatedFps: smooth ? 120 : null,
       );
       final output = joinPath(
         workDirectory,
