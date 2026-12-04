@@ -175,7 +175,7 @@ Future<String> probeWithKit(String path) async {
     '-select_streams',
     'v:0',
     '-show_entries',
-    'stream=avg_frame_rate,r_frame_rate,nb_read_frames,width,height,pix_fmt,color_transfer,color_primaries,color_space:format=duration',
+    'stream=codec_type,avg_frame_rate,r_frame_rate,nb_read_frames,width,height,pix_fmt,color_transfer,color_primaries,color_space:format=duration',
     '-of',
     'json',
     path,

@@ -250,16 +250,21 @@ class TimelineEditor {
   }
 
   /// Loads the four derived versions as the starting timeline.
-  void loadVersions(Map<String, String> sources, {double eachSeconds = 4}) {
+  void loadVersions(
+    Map<String, String> sources, {
+    double eachSeconds = 4,
+    Map<String, double>? durations,
+  }) {
     final clips = <EditClip>[];
     var index = 1;
     for (final entry in sources.entries) {
+      final length = durations?[entry.key] ?? eachSeconds;
       clips.add(
         EditClip(
           id: 'c$index',
           src: entry.value,
           inPoint: 0,
-          outPoint: eachSeconds,
+          outPoint: length > 0.2 ? length : eachSeconds,
         ),
       );
       index += 1;

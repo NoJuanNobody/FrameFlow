@@ -9,9 +9,14 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var cameraBridge: CameraCaptureBridge? = null
+    private var segmenterBridge: SubjectSegmenterBridge? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+
+        MethodChannel(messenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "begin" -> {
@@ -33,6 +38,23 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        val camera = CameraCaptureBridge(this).also { cameraBridge = it }
+        MethodChannel(messenger, CAMERA_CHANNEL)
+            .setMethodCallHandler { call, result -> camera.handle(call, result) }
+        flutterEngine.platformViewsController.registry.registerViewFactory(
+            CAMERA_PREVIEW_VIEW,
+            camera.createPreviewFactory()
+        )
+
+        val segmenter = SubjectSegmenterBridge(applicationContext).also { segmenterBridge = it }
+        MethodChannel(messenger, SEGMENTATION_CHANNEL)
+            .setMethodCallHandler { call, result -> segmenter.handle(call, result) }
+    }
+
+    override fun onDestroy() {
+        cameraBridge?.closeCamera()
+        super.onDestroy()
     }
 
     private fun requestNotificationPermission() {
@@ -58,5 +80,8 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val CHANNEL = "com.frameflow/background"
+        private const val CAMERA_CHANNEL = "com.frameflow/camera"
+        private const val CAMERA_PREVIEW_VIEW = "com.frameflow/camera_preview"
+        private const val SEGMENTATION_CHANNEL = "com.frameflow/segmentation"
     }
 }

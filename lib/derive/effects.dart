@@ -541,6 +541,7 @@ class CompiledEffects {
     required this.muteAudio,
     required this.todos,
     this.graph = false,
+    this.requiresSubjectSegmentation = false,
   });
 
   final String? videoFilter;
@@ -549,6 +550,10 @@ class CompiledEffects {
 
   /// True when the video filter is a filter_complex graph, not a -vf chain.
   final bool graph;
+
+  /// True when [EffectId.backgroundBlur] is enabled and requires native
+  /// subject segmentation (Apple Vision on iOS, ML Kit on Android).
+  final bool requiresSubjectSegmentation;
 
   /// Enabled effects that do not have a filter yet, plus partial TODOs.
   final List<String> todos;
@@ -580,9 +585,14 @@ CompiledEffects compileEffects(List<EffectSpec> effects, EffectContext context) 
   String? boomerang;
   var mute = false;
   var sawBoomerang = false;
+  var requiresSubjectSegmentation = false;
 
   for (final spec in ordered) {
     if (!spec.enabled) continue;
+    if (spec.id == EffectId.backgroundBlur) {
+      requiresSubjectSegmentation = true;
+      continue;
+    }
     final entry = catalogEntry(spec.id);
     if (!entry.implemented) {
       if (entry.todo != null) todos.add(entry.todo!);
@@ -625,6 +635,7 @@ CompiledEffects compileEffects(List<EffectSpec> effects, EffectContext context) 
     muteAudio: mute,
     todos: todos,
     graph: graph,
+    requiresSubjectSegmentation: requiresSubjectSegmentation,
   );
 }
 
@@ -772,7 +783,9 @@ String? _videoFilter(EffectSpec spec, EffectContext context) {
     case EffectId.softEdges:
       return '{in}split[{id}a][{id}b];[{id}b]gblur=sigma=16[{id}g];[{id}a][{id}g]blend=all_expr=\'if(lt(hypot((X-W/2)/W,(Y-H/2)/H),0.32),A,B)\'{out}';
     case EffectId.backgroundBlur:
-      return '{in}split[{id}a][{id}b];[{id}b]gblur=sigma=18[{id}g];[{id}a][{id}g]blend=all_expr=\'if(lt(hypot(X-W/2,Y-H/2),min(W,H)*0.28),A,B)\'{out}';
+      // Performed natively via SubjectSegmenter (Apple Vision on iOS, ML Kit
+      // on Android). Never falls back to a center-weighted mask.
+      return null;
   }
 }
 

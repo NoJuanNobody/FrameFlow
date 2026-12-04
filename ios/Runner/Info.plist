@@ -55,12 +55,14 @@
 	<array>
 		<string>processing</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>FrameFlow records high-frame-rate video with your camera so it can generate slow motion, normal speed, time-lapse, and cinematic versions.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>FrameFlow reads a video you choose so it can derive slow motion, normal speed, time-lapse, and cinematic versions from the original file.</string>
+	<string>FrameFlow accesses your photo library to save and view derived versions in the FrameFlow album.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>FrameFlow adds those versions to your photo library, in a FrameFlow album when the system allows it.</string>
+	<string>FrameFlow saves slow motion, normal speed, time-lapse, and cinematic versions to the FrameFlow album.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>FrameFlow uses the microphone for the optional voice editing agent. Video import does not record.</string>
+	<string>FrameFlow uses the microphone to record audio with your video and for the optional voice editing agent.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>FrameFlow turns what you say into edit commands on this device. Audio is not sent unless you turn on cloud transcription.</string>
 	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>

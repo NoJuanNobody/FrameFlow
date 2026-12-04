@@ -20,7 +20,7 @@ void main() {
     expect(filter.indexOf('vignette'), lessThan(filter.indexOf('eq=brightness')));
   });
 
-  test('every lens effect emits its filter token', () {
+  test('every ffmpeg lens effect emits its filter token and background blur requires native segmentation', () {
     const tokens = {
       EffectId.fisheye: 'v360=input=flat:output=fisheye',
       EffectId.vignette: 'vignette',
@@ -35,9 +35,8 @@ void main() {
       EffectId.lensFlare: 'geq=',
       EffectId.motionBlur: 'tmix=frames=',
       EffectId.softEdges: 'gblur=sigma=16',
-      EffectId.backgroundBlur: 'gblur=sigma=18',
     };
-    expect(tokens, hasLength(14));
+    expect(tokens, hasLength(13));
     for (final entry in tokens.entries) {
       final compiled = compileEffects([
         EffectSpec(id: entry.key, enabled: true, amount: 0.5, preset: 'medium'),
@@ -45,6 +44,12 @@ void main() {
       expect(compiled.videoFilter, contains(entry.value), reason: entry.key.name);
       expect(compiled.todos, isEmpty);
     }
+
+    final blur = compileEffects(const [
+      EffectSpec(id: EffectId.backgroundBlur, enabled: true),
+    ], context);
+    expect(blur.requiresSubjectSegmentation, isTrue);
+    expect(blur.videoFilter, isNull);
   });
 
   test('fisheye uses a circle fov unless full frame is on', () {

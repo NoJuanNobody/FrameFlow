@@ -2,21 +2,24 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 import 'package:speech_to_text/speech_to_text.dart';
 
+import '../capture/master_capture.dart';
 import '../derive/agent.dart';
-import '../derive/encoders.dart';
+import '../derive/edit_graph.dart';
 import '../derive/edit_project.dart';
 import '../derive/effects.dart';
+import '../derive/encoders.dart';
 import '../derive/ffmpeg_command.dart';
 import '../derive/planner.dart';
 import '../derive/sampling.dart';
 import '../export/ffmpeg_runner.dart';
+import '../export/gallery_saver.dart';
 import '../export/kit_ffmpeg_runner.dart';
+import '../models/capture_format.dart';
 import '../services/checkpoint.dart';
 import '../services/clips.dart';
 import '../services/dslr_proxy.dart';
@@ -24,13 +27,99 @@ import '../services/job_queue.dart';
 import '../services/photos.dart';
 import '../services/processing_session.dart';
 import '../services/secret_store.dart';
-import '../export/gallery_saver.dart';
+import '../services/subject_segmenter.dart';
+import 'frameflow_model.dart' show RecordPhase;
 
 final flowProvider = ChangeNotifierProvider<FlowModel>((ref) => FlowModel());
 
-enum AppPage { pick, creating, saved, edit, settings, guide, licenses }
+enum AppPage { record, pick, creating, saved, edit, settings, guide, licenses }
 
 enum VersionTileState { queued, running, done, failed, paused }
+
+/// Thin wrapper around on-device/cloud speech recognition.
+abstract class VoiceSpeechAdapter {
+  Future<bool> initialize();
+  Future<void> listen({
+    required bool onDevice,
+    required void Function(String words, bool isFinal) onResult,
+  });
+  Future<void> stop();
+  Future<void> cancel();
+}
+
+class DeviceSpeechAdapter implements VoiceSpeechAdapter {
+  SpeechToText? _speech;
+  var _ready = false;
+
+  @override
+  Future<bool> initialize() async {
+    if (_ready) return true;
+    try {
+      _speech ??= SpeechToText();
+      _ready = await _speech!.initialize(
+        onError: (error) => debugPrint('Speech error: $error'),
+        onStatus: (status) => debugPrint('Speech status: $status'),
+      );
+      return _ready;
+    } catch (error) {
+      debugPrint('Speech initialization failed: $error');
+      _ready = false;
+      return false;
+    }
+  }
+
+  @override
+  Future<void> listen({
+    required bool onDevice,
+    required void Function(String words, bool isFinal) onResult,
+  }) async {
+    final speech = _speech;
+    if (speech == null) return;
+    await speech.listen(
+      onResult: (result) {
+        onResult(result.recognizedWords, result.finalResult);
+      },
+      listenOptions: SpeechListenOptions(
+        onDevice: onDevice,
+        listenFor: const Duration(seconds: 30),
+        pauseFor: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  @override
+  Future<void> stop() async => _speech?.stop();
+
+  @override
+  Future<void> cancel() async => _speech?.cancel();
+}
+
+/// Thin wrapper around device text-to-speech.
+abstract class VoiceTtsAdapter {
+  Future<void> speak(String text);
+  Future<void> stop();
+}
+
+class DeviceTtsAdapter implements VoiceTtsAdapter {
+  FlutterTts? _tts;
+
+  @override
+  Future<void> speak(String text) async {
+    try {
+      _tts ??= FlutterTts();
+      await _tts!.speak(text);
+    } catch (error) {
+      debugPrint('TTS error: $error');
+    }
+  }
+
+  @override
+  Future<void> stop() async {
+    try {
+      await _tts?.stop();
+    } catch (_) {}
+  }
+}
 
 class FlowModel extends ChangeNotifier {
   FlowModel({
@@ -41,43 +130,35 @@ class FlowModel extends ChangeNotifier {
     GallerySaver? gallery,
     PhotosSource? photos,
     ProcessingSession? session,
+    MasterCapture? capture,
+    SubjectSegmenter? segmenter,
+    VoiceSpeechAdapter? speech,
+    VoiceTtsAdapter? tts,
+    http.Client? httpClient,
+    DateTime Function()? clock,
     DeriveCheckpoint? restored,
     this.persist,
-  }) : recent = [...(recent ?? sampleClips)],
+    AppPage initialPage = AppPage.record,
+  }) : recent = [...(recent ?? const <LibraryClip>[])],
        secrets = secrets ?? MemorySecretStore(),
        editor = editor ?? TimelineEditor(),
        runner = runner ?? const ProcessFfmpegRunner(),
        gallery = gallery ?? GalGallerySaver(),
        photos = photos ?? const PluginPhotosSource(),
-       session = session ?? const NoopProcessingSession() {
+       session = session ?? const NoopProcessingSession(),
+       capture = capture ?? defaultMasterCapture(),
+       segmenter = segmenter ?? const MethodChannelSubjectSegmenter(),
+       _speech = speech ?? DeviceSpeechAdapter(),
+       _tts = tts ?? DeviceTtsAdapter(),
+       _httpClient = httpClient ?? http.Client(),
+       _ownsHttpClient = httpClient == null,
+       _clock = clock ?? DateTime.now,
+       page = initialPage {
     for (final mode in allDeriveModes) {
       effects[mode] = defaultEffectSpecs();
     }
     if (restored != null) {
       _applyCheckpoint(restored.interrupted());
-    }
-    _initSpeech();
-  }
-
-  SpeechToText? _speech;
-  FlutterTts? _tts;
-  var _speechInitialized = false;
-
-  Future<void> _initSpeech() async {
-    try {
-      // Only initialize if WidgetsBinding is available (not in tests)
-      if (WidgetsBinding.instance == null) return;
-      
-      _speech = SpeechToText();
-      _tts = FlutterTts();
-      
-      _speechInitialized = await _speech!.initialize(
-        onError: (error) => debugPrint('Speech error: $error'),
-        onStatus: (status) => debugPrint('Speech status: $status'),
-      );
-    } catch (error) {
-      debugPrint('Speech initialization failed: $error');
-      _speechInitialized = false;
     }
   }
 
@@ -88,14 +169,26 @@ class FlowModel extends ChangeNotifier {
   final GallerySaver gallery;
   final PhotosSource photos;
   final ProcessingSession session;
+  final MasterCapture capture;
+  final SubjectSegmenter segmenter;
+  final VoiceSpeechAdapter _speech;
+  final VoiceTtsAdapter _tts;
+  final http.Client _httpClient;
+  final bool _ownsHttpClient;
+  final DateTime Function() _clock;
   final void Function(DeriveCheckpoint checkpoint)? persist;
-  
+
   DerivePlanner get planner => DerivePlanner(
     smoothSlowMotion: smoothSlowMotion,
     allowLongSmooth: allowLongSmooth,
   );
 
-  AppPage page = AppPage.pick;
+  AppPage page;
+  RecordPhase recordPhase = RecordPhase.idle;
+  DateTime? recordingStartedAt;
+  CaptureFormat format = defaultCaptureFormat;
+  int _takeCounter = 0;
+
   LibraryClip? selected;
   ClipProbe? probe;
   String? banner;
@@ -104,9 +197,10 @@ class FlowModel extends ChangeNotifier {
   bool busy = false;
   final JobQueue jobs = JobQueue();
   final Map<DeriveMode, List<EffectSpec>> effects = {};
+  final Map<DeriveMode, String> derivedPaths = {};
   final List<EffectPreset> presets = [dreamySlowMo];
   bool hdrOutput = false;
-  bool smoothSlowMotion = false;
+  bool smoothSlowMotion = true;
   bool allowLongSmooth = false;
   String agentModel = '';
   bool cloudStt = false;
@@ -115,14 +209,46 @@ class FlowModel extends ChangeNotifier {
   String? transcript;
   String? agentReply;
   String? pendingConfirm;
+  PendingAgentAction? pendingAction;
   DeriveMode? effectsMode;
+  DeriveMode? activePreviewMode;
   String? previewPath;
   bool previewBusy = false;
+  bool exportBusy = false;
+  String? lastExportedEditPath;
   int _generation = 0;
   var _cancelRequested = false;
   DateTime? _lastProgressNote;
 
   static const rampNotice = photosRampNotice;
+
+  /// `● 00:12` while a take is running. Null when idle.
+  String? get recordingLabel {
+    final started = recordingStartedAt;
+    if (started == null || recordPhase == RecordPhase.idle) return null;
+    final seconds = _clock().difference(started).inSeconds;
+    final safe = seconds < 0 ? 0 : seconds;
+    final minutes = (safe ~/ 60).toString().padLeft(2, '0');
+    final remainder = (safe % 60).toString().padLeft(2, '0');
+    return '● $minutes:$remainder';
+  }
+
+  /// Active video file path for Edit preview: the selected derived version,
+  /// or the recorded master when no derived version is selected.
+  String? get activePreviewPath {
+    if (activePreviewMode != null) {
+      final derived = derivedPaths[activePreviewMode!];
+      if (derived != null && derived.isNotEmpty) return derived;
+    }
+    if (previewPath != null && previewPath!.isNotEmpty) return previewPath;
+    if (selected?.sample == true) return null;
+    return selected?.path;
+  }
+
+  void selectPreviewMode(DeriveMode? mode) {
+    activePreviewMode = mode;
+    notifyListeners();
+  }
 
   void open(AppPage next) {
     page = next;
@@ -137,11 +263,118 @@ class FlowModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setFormat(CaptureFormat next) async {
+    if (!next.supported || next.id == format.id) return;
+    format = next;
+    notifyListeners();
+    final cap = capture;
+    if (cap is PlatformMasterCapture) {
+      try {
+        await cap.configure(
+          sourceFps: next.fps,
+          width: next.width,
+          height: next.height,
+        );
+      } catch (error) {
+        banner = 'Could not configure ${next.caption}: $error';
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> configureCamera() async {
+    final cap = capture;
+    if (cap is PlatformMasterCapture) {
+      try {
+        await cap.configure(
+          sourceFps: format.fps,
+          width: format.width,
+          height: format.height,
+        );
+      } catch (error) {
+        banner = 'Camera setup failed: $error';
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> startRecording() async {
+    if (recordPhase != RecordPhase.idle) return;
+    recordPhase = RecordPhase.recording;
+    banner = null;
+    importError = null;
+    recordingStartedAt = _clock();
+    notifyListeners();
+    try {
+      await capture.start(
+        sourceFps: format.fps,
+        width: format.width,
+        height: format.height,
+      );
+    } catch (error) {
+      recordPhase = RecordPhase.idle;
+      recordingStartedAt = null;
+      banner = 'Could not start camera recording: $error';
+      notifyListeners();
+    }
+  }
+
+  Future<void> stopRecording() async {
+    if (recordPhase != RecordPhase.recording) return;
+    recordPhase = RecordPhase.saving;
+    notifyListeners();
+    try {
+      final master = await capture.finish();
+      if (master == null) {
+        banner = 'Camera is not connected, so nothing was saved.';
+        return;
+      }
+      ClipProbe probed;
+      if (File(master.path).existsSync()) {
+        try {
+          probed = await probeMediaFile(master.path);
+        } catch (_) {
+          probed = _probeFromMaster(master);
+        }
+      } else {
+        probed = _probeFromMaster(master);
+      }
+      _takeCounter += 1;
+      final clip = LibraryClip(
+        id: 'take-${_clock().millisecondsSinceEpoch}-$_takeCounter',
+        duration: probed.duration > Duration.zero
+            ? probed.duration
+            : master.duration,
+        frameRate: probed.frameRate,
+        path: master.path,
+        width: probed.width ?? master.width,
+        height: probed.height ?? master.height,
+        sample: false,
+        label: 'Take $_takeCounter',
+        probe: probed,
+      );
+      recent.insert(0, clip);
+      recordPhase = RecordPhase.idle;
+      recordingStartedAt = null;
+      await selectClip(clip, probed: probed);
+    } catch (error) {
+      banner = 'Could not finish recording: $error';
+    } finally {
+      recordPhase = RecordPhase.idle;
+      recordingStartedAt = null;
+      notifyListeners();
+    }
+  }
+
   Future<void> selectClip(LibraryClip clip, {ClipProbe? probed}) async {
     selected = clip;
     importError = null;
+    derivedPaths.clear();
+    activePreviewMode = null;
+    previewPath = null;
     final rate = probed?.frameRate ?? clip.frameRate ?? 30;
-    probe = probed ??
+    probe =
+        probed ??
         ClipProbe(
           frameRate: rate,
           duration: clip.duration,
@@ -154,12 +387,13 @@ class FlowModel extends ChangeNotifier {
         );
     importError = slowMotionImportError(probe!);
     if (importError != null) {
-      page = AppPage.pick;
+      page = AppPage.record;
       notifyListeners();
       return;
     }
     final bytes = estimateOutputBytes(probe!);
-    final size = 'About ${(bytes / (1024 * 1024)).round()} MB for these versions.';
+    final size =
+        'About ${(bytes / (1024 * 1024)).round()} MB for these versions.';
     if (probe!.seconds > 60 && probe!.frameRate >= 200) {
       banner =
           'This clip is over 60 seconds at ${probe!.frameRate} fps. Encoding will take a while. $size';
@@ -170,6 +404,7 @@ class FlowModel extends ChangeNotifier {
       job.status = JobStatus.queued;
       job.progress = 0;
       job.message = null;
+      job.outputPath = null;
     }
     page = AppPage.creating;
     notifyListeners();
@@ -180,14 +415,8 @@ class FlowModel extends ChangeNotifier {
     try {
       banner = 'Loading…';
       notifyListeners();
-      
-      final picked = await photos.pickOriginal(
-        onProgress: (percent) {
-          banner = 'Downloading from iCloud… ${(percent * 100).round()}%';
-          notifyListeners();
-        },
-      );
-      
+
+      final picked = await photos.pickOriginal();
       if (picked == null) {
         banner = 'No video was selected.';
         notifyListeners();
@@ -196,7 +425,8 @@ class FlowModel extends ChangeNotifier {
       recent.insert(0, picked);
       await selectClip(picked, probed: picked.probe);
     } catch (error) {
-      banner = 'Photos is not available here. Pick a recent video below, or import from Files.';
+      banner =
+          'Photos is not available here. Record a video or import from Files.';
       notifyListeners();
     }
   }
@@ -264,9 +494,12 @@ class FlowModel extends ChangeNotifier {
       final stem = _stem(selected);
       final plainName = frameFlowOutputName(stem, job.mode);
       if (sourcePath == null) {
-        jobs.markDone(job.mode, fx ? frameFlowOutputName(stem, job.mode, effects: true) : plainName);
+        jobs.markDone(
+          job.mode,
+          fx ? frameFlowOutputName(stem, job.mode, effects: true) : plainName,
+        );
       } else {
-        final saved = await _encode(
+        final savedPath = await _encode(
           sourcePath: sourcePath,
           clip: clip,
           plan: plan,
@@ -274,12 +507,13 @@ class FlowModel extends ChangeNotifier {
           specs: fx ? specs : const [],
         );
         if (generation != _generation || _cancelRequested) break;
-        if (saved == null) {
+        if (savedPath == null) {
           _persist();
           notifyListeners();
           continue;
         }
-        jobs.markDone(job.mode, saved);
+        derivedPaths[job.mode] = savedPath;
+        jobs.markDone(job.mode, savedPath);
       }
       _persist();
       notifyListeners();
@@ -289,11 +523,12 @@ class FlowModel extends ChangeNotifier {
     }
     if (generation != _generation) return;
     busy = false;
-    if (_cancelRequested || jobs.jobs.any((job) => job.status == JobStatus.paused)) {
+    if (_cancelRequested ||
+        jobs.jobs.any((job) => job.status == JobStatus.paused)) {
       page = AppPage.creating;
     } else {
       page = AppPage.saved;
-      _loadEdit();
+      _loadEdit(reset: true);
     }
     notifyListeners();
   }
@@ -331,7 +566,10 @@ class FlowModel extends ChangeNotifier {
       return null;
     }
     if (!plain.ok) {
-      jobs.markFailed(plan.mode, plain.stderr.isEmpty ? 'Encode failed.' : plain.stderr);
+      jobs.markFailed(
+        plan.mode,
+        plain.stderr.isEmpty ? 'Encode failed.' : plain.stderr,
+      );
       return null;
     }
     try {
@@ -344,38 +582,79 @@ class FlowModel extends ChangeNotifier {
       jobs.markFailed(plan.mode, error.toString());
       return null;
     }
-    if (!fxOn) return plainName;
-    final fxName = frameFlowOutputName(_stem(selected), plan.mode, effects: true);
-    final fxPath = joinPath(directory.path, fxName);
-    final fx = await _runEncode(
-      FfmpegCommand(
-        inputPath: sourcePath,
-        outputPath: fxPath,
-        plan: sampling,
-        effects: specs,
-        toneMap: toneMap,
-        effectContext: command.effectContext,
-      ),
-      plan,
-      clip,
+    if (!fxOn) return plainPath;
+
+    final compiled = compileEffects(specs, command.effectContext);
+    final fxName = frameFlowOutputName(
+      _stem(selected),
+      plan.mode,
+      effects: true,
     );
-    if (fx.cancelled) {
-      _cancelRequested = true;
-      jobs.pauseUnfinished();
-      banner = 'Paused — tap to continue';
-      return null;
+    final fxPath = joinPath(directory.path, fxName);
+
+    String candidatePath = plainPath;
+    if (compiled.hasVideo ||
+        compiled.audioFilter != null ||
+        compiled.muteAudio) {
+      final preSegPath = compiled.requiresSubjectSegmentation
+          ? joinPath(directory.path, 'pre_seg_$fxName')
+          : fxPath;
+      final fx = await _runEncode(
+        FfmpegCommand(
+          inputPath: sourcePath,
+          outputPath: preSegPath,
+          plan: sampling,
+          effects: specs,
+          toneMap: toneMap,
+          effectContext: command.effectContext,
+        ),
+        plan,
+        clip,
+      );
+      if (fx.cancelled) {
+        _cancelRequested = true;
+        jobs.pauseUnfinished();
+        banner = 'Paused — tap to continue';
+        return null;
+      }
+      if (!fx.ok) {
+        jobs.markFailed(
+          plan.mode,
+          'The plain version was saved. Effects failed.',
+        );
+        return null;
+      }
+      candidatePath = preSegPath;
     }
-    if (!fx.ok) {
-      jobs.markFailed(plan.mode, 'The plain version was saved. Effects failed.');
-      return null;
+
+    if (compiled.requiresSubjectSegmentation) {
+      try {
+        candidatePath = await segmenter.applyBackgroundBlur(
+          inputPath: candidatePath,
+          outputPath: fxPath,
+        );
+      } on SegmentationUnavailableException catch (error) {
+        jobs.markFailed(
+          plan.mode,
+          'Background blur failed: ${error.message}',
+        );
+        return null;
+      } catch (error) {
+        jobs.markFailed(plan.mode, 'Background blur failed: $error');
+        return null;
+      }
     }
+
     try {
-      await gallery.saveVideo(fxPath);
+      await gallery.saveVideo(candidatePath);
     } catch (error) {
-      jobs.markFailed(plan.mode, 'The plain version was saved. Effects were not.');
+      jobs.markFailed(
+        plan.mode,
+        'The plain version was saved. Effects were not.',
+      );
       return null;
     }
-    return fxName;
+    return candidatePath;
   }
 
   void retry(DeriveMode mode) {
@@ -425,21 +704,27 @@ class FlowModel extends ChangeNotifier {
         jobs.setProgress(plan.mode, fraction);
         final now = DateTime.now();
         final last = _lastProgressNote;
-        if (last != null && now.difference(last) < const Duration(milliseconds: 200)) {
+        if (last != null &&
+            now.difference(last) < const Duration(milliseconds: 200)) {
           return;
         }
         _lastProgressNote = now;
-        final finished = jobs.jobs.where((job) => job.status == JobStatus.done).length;
-        session.update((finished + fraction) / jobs.jobs.length, plan.mode.title);
+        final finished = jobs.jobs
+            .where((job) => job.status == JobStatus.done)
+            .length;
+        session.update(
+          (finished + fraction) / jobs.jobs.length,
+          plan.mode.title,
+        );
         notifyListeners();
       },
     );
   }
 
   Future<void> makePreview() async {
-    final path = selected?.sample == true ? null : selected?.path;
+    final path = activePreviewPath;
     if (path == null) {
-      banner = 'Preview needs a video from Photos or Files.';
+      banner = 'Record a video first to preview it here.';
       notifyListeners();
       return;
     }
@@ -458,6 +743,72 @@ class FlowModel extends ChangeNotifier {
       banner = 'Preview could not be made.';
     }
     notifyListeners();
+  }
+
+  /// Exports the current timeline project to an MP4 and saves it to the FrameFlow album.
+  Future<bool> exportEdit() async {
+    final project = editor.project;
+    if (project.clips.isEmpty) {
+      noteAgent('Nothing on the timeline to export.');
+      return false;
+    }
+    exportBusy = true;
+    notifyListeners();
+    try {
+      final inputs = <String>[
+        for (final clip in project.clips) clip.src,
+      ];
+      final graph = editFilterGraph(project);
+      final directory = Directory.systemTemp.createTempSync('frameflow-edit');
+      final stem = _stem(selected);
+      final outputPath = joinPath(directory.path, 'FrameFlow_${stem}_edit.mp4');
+      final encoder = encodersFor(currentEncodePlatform()).h264;
+      final args = <String>[
+        '-hide_banner',
+        '-y',
+        for (final input in inputs) ...['-i', input],
+        '-filter_complex',
+        graph,
+        '-map',
+        '[vout]',
+        '-an',
+        '-c:v',
+        encoder,
+        '-b:v',
+        '20M',
+        '-pix_fmt',
+        'yuv420p',
+        '-movflags',
+        '+faststart',
+        outputPath,
+      ];
+
+      final result = await runner.runArguments(args);
+      if (!result.ok) {
+        final msg = result.stderr.isEmpty
+            ? 'Export failed.'
+            : 'Export failed: ${result.stderr}';
+        noteAgent(msg);
+        return false;
+      }
+
+      try {
+        await gallery.ensureAccess();
+        await gallery.saveVideo(outputPath);
+        lastExportedEditPath = outputPath;
+        noteAgent('Exported edit to the FrameFlow album.');
+        return true;
+      } on GalleryAccessDenied {
+        noteAgent('Photo library access was denied, so the edit was not saved.');
+        return false;
+      } catch (error) {
+        noteAgent('Could not save exported edit: $error');
+        return false;
+      }
+    } finally {
+      exportBusy = false;
+      notifyListeners();
+    }
   }
 
   void _persist() {
@@ -496,6 +847,9 @@ class FlowModel extends ChangeNotifier {
       target.progress = saved.progress;
       target.message = saved.message;
       target.outputPath = saved.outputPath;
+      if (saved.outputPath != null && saved.outputPath!.isNotEmpty) {
+        derivedPaths[saved.mode] = saved.outputPath!;
+      }
     }
     if (checkpoint.hasUnfinished) {
       page = AppPage.creating;
@@ -541,23 +895,42 @@ class FlowModel extends ChangeNotifier {
     selected = null;
     probe = null;
     importError = null;
-    page = AppPage.pick;
+    activePreviewMode = null;
+    previewPath = null;
+    page = AppPage.record;
     notifyListeners();
   }
 
   void openEdit() {
-    _loadEdit();
+    _loadEdit(reset: editor.project.clips.isEmpty);
+    activePreviewMode = null;
     page = AppPage.edit;
     notifyListeners();
   }
 
-  void _loadEdit() {
-    if (editor.project.clips.isNotEmpty) return;
+  void _loadEdit({bool reset = false}) {
+    if (!reset && editor.project.clips.isNotEmpty) return;
+    final versions = <String, String>{};
+    final durations = <String, double>{};
     final stem = _stem(selected);
-    editor.loadVersions({
-      for (final mode in allDeriveModes)
-        mode.wireName: frameFlowOutputName(stem, mode),
-    });
+    final clipProbe = probe;
+    for (final mode in allDeriveModes) {
+      final realPath = derivedPaths[mode];
+      if (realPath != null && realPath.isNotEmpty) {
+        versions[mode.wireName] = realPath;
+      } else if (selected?.path != null && selected!.sample == false) {
+        versions[mode.wireName] = selected!.path!;
+      } else {
+        versions[mode.wireName] = frameFlowOutputName(stem, mode);
+      }
+      if (clipProbe != null) {
+        final secs = planner.planMode(mode, clipProbe).outputSeconds(clipProbe);
+        if (secs != null && secs > 0.2) {
+          durations[mode.wireName] = secs;
+        }
+      }
+    }
+    editor.loadVersions(versions, durations: durations);
   }
 
   void setHdr(bool value) {
@@ -610,40 +983,44 @@ class FlowModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void noteAgent(String text, {String? confirm}) {
+  void noteAgent(
+    String text, {
+    String? confirm,
+    PendingAgentAction? action,
+  }) {
     agentReply = text;
     pendingConfirm = confirm;
+    pendingAction = confirm == null ? null : action;
     notifyListeners();
   }
 
   Future<void> startListening() async {
-    if (_speech == null || !_speechInitialized) {
+    final ready = await _speech.initialize();
+    if (!ready) {
       noteTranscript('Speech recognition is not available.');
       return;
     }
-    
+
     transcript = 'Listening…';
     agentReply = null;
     pendingConfirm = null;
+    pendingAction = null;
     notifyListeners();
-    
-    await _speech!.listen(
-      onResult: (result) {
-        if (result.finalResult) {
-          transcript = result.recognizedWords;
+
+    await _speech.listen(
+      onDevice: !cloudStt,
+      onResult: (words, isFinal) {
+        if (words.isNotEmpty) {
+          transcript = words;
           notifyListeners();
         }
       },
-      listenOptions: SpeechListenOptions(
-        listenFor: const Duration(seconds: 30),
-        pauseFor: const Duration(seconds: 3),
-      ),
     );
   }
 
   Future<void> stopListeningAndProcess() async {
-    await _speech?.stop();
-    
+    await _speech.stop();
+
     final userText = transcript ?? '';
     if (userText.isEmpty || userText == 'Listening…') {
       transcript = 'No speech detected.';
@@ -651,36 +1028,91 @@ class FlowModel extends ChangeNotifier {
       return;
     }
 
-    // Process the transcript with the agent
     try {
       final key = await secrets.readKey();
       if (key == null || key.isEmpty) {
-        noteAgent('No API key saved. Please set your OpenRouter key in Settings.');
+        noteAgent(
+          'No API key saved. Please set your OpenRouter key in Settings.',
+        );
         return;
       }
 
       final session = AgentSession(
         editor: editor,
+        limits: AgentLimits(
+          spendCapEnabled: spendCap,
+          monthlyCapUsd: monthlyCapUsd,
+        ),
         transport: (messages) => _callOpenRouter(messages, key),
       );
-      
+
       final result = await session.utter(userText);
-      noteAgent(result.text, confirm: result.confirm);
-      
-      // Speak the response if TTS is available
+      noteAgent(
+        result.text,
+        confirm: result.confirm,
+        action: session.lastPendingAction,
+      );
       await _speak(result.text);
-      
     } catch (error) {
-      noteAgent('Agent error: $error');
+      noteAgent('Agent error: ${redactSecrets('$error')}');
     }
   }
 
-  Future<AgentReply> _callOpenRouter(List<Map<String, Object?>> messages, String apiKey) async {
+  /// Executes the pending confirmable action (export, delete, or slow-effect)
+  /// after the user explicitly taps the confirm button.
+  Future<void> confirmPendingAction() async {
+    final confirm = pendingConfirm;
+    final action = pendingAction;
+    if (confirm == null) return;
+
+    pendingConfirm = null;
+    pendingAction = null;
+    notifyListeners();
+
+    if (confirm == 'export') {
+      final ok = await exportEdit();
+      final reply = agentReply ?? (ok ? 'Exported edit.' : 'Export failed.');
+      await _speak(reply);
+      return;
+    }
+
+    if (confirm == 'delete') {
+      final args = Map<String, Object?>.from(action?.arguments ?? const {});
+      if (args['clip'] == null && editor.project.clips.isNotEmpty) {
+        args['clip'] = editor.project.clips.first.id;
+      }
+      final outcome = runTool(
+        name: 'delete',
+        arguments: args,
+        editor: editor,
+        confirmed: true,
+      );
+      noteAgent(outcome.message);
+      await _speak(outcome.message);
+      return;
+    }
+
+    if (action != null) {
+      final outcome = runTool(
+        name: action.toolName,
+        arguments: action.arguments,
+        editor: editor,
+        confirmed: true,
+      );
+      noteAgent(outcome.message);
+      await _speak(outcome.message);
+    }
+  }
+
+  Future<AgentReply> _callOpenRouter(
+    List<Map<String, Object?>> messages,
+    String apiKey,
+  ) async {
     if (!isPinnedOpenRouterUrl(openRouterChatUrl)) {
       return const AgentReply(text: 'Invalid OpenRouter URL.');
     }
 
-    final response = await http.post(
+    final response = await _httpClient.post(
       Uri.parse(openRouterChatUrl),
       headers: {
         'Authorization': 'Bearer $apiKey',
@@ -689,15 +1121,19 @@ class FlowModel extends ChangeNotifier {
         'X-Title': 'FrameFlow',
       },
       body: jsonEncode({
-        'model': agentModel.isNotEmpty ? agentModel : 'anthropic/claude-3.5-sonnet',
+        'model': agentModel.isNotEmpty
+            ? agentModel
+            : 'anthropic/claude-3.5-sonnet',
         'messages': messages,
-        'tools': _agentTools(),
+        'tools': agentToolSchemas,
         'max_tokens': 2000,
       }),
     );
 
     if (response.statusCode != 200) {
-      return AgentReply(text: 'OpenRouter error: ${response.statusCode} ${response.body}');
+      return AgentReply(
+        text: 'OpenRouter error: ${response.statusCode} ${response.body}',
+      );
     }
 
     final data = jsonDecode(response.body) as Map<String, Object?>;
@@ -712,110 +1148,28 @@ class FlowModel extends ChangeNotifier {
 
     return AgentReply(
       text: content,
-      calls: toolCalls?.map((call) {
-        final callMap = call as Map;
-        return ToolCall(
-          id: callMap['id'] as String,
-          name: (callMap['function'] as Map)['name'] as String,
-          arguments: jsonDecode((callMap['function'] as Map)['arguments'] as String) as Map<String, Object?>,
-        );
-      }).toList() ?? [],
+      calls:
+          toolCalls?.map((call) {
+            final callMap = call as Map;
+            final fn = callMap['function'] as Map;
+            final rawArgs = fn['arguments'];
+            final parsedArgs = rawArgs is String
+                ? Map<String, Object?>.from(jsonDecode(rawArgs) as Map)
+                : Map<String, Object?>.from(rawArgs as Map? ?? const {});
+            return ToolCall(
+              id: callMap['id'] as String,
+              name: fn['name'] as String,
+              arguments: parsedArgs,
+            );
+          }).toList() ??
+          const <ToolCall>[],
     );
   }
 
-  List<Map<String, Object?>> _agentTools() {
-    return [
-      {
-        'type': 'function',
-        'function': {
-          'name': 'get_project',
-          'description': 'Get the current timeline project state.',
-          'parameters': {'type': 'object', 'properties': {}},
-        },
-      },
-      {
-        'type': 'function',
-        'function': {
-          'name': 'trim',
-          'description': 'Trim a clip by setting its in and out points in seconds.',
-          'parameters': {
-            'type': 'object',
-            'properties': {
-              'clip': {'type': 'string', 'description': 'Clip ID'},
-              'in': {'type': 'number', 'description': 'In point in seconds'},
-              'out': {'type': 'number', 'description': 'Out point in seconds'},
-            },
-            'required': ['clip'],
-          },
-        },
-      },
-      {
-        'type': 'function',
-        'function': {
-          'name': 'split',
-          'description': 'Split the timeline at a time in seconds.',
-          'parameters': {
-            'type': 'object',
-            'properties': {
-              't': {'type': 'number', 'description': 'Time in seconds'},
-            },
-            'required': ['t'],
-          },
-        },
-      },
-      {
-        'type': 'function',
-        'function': {
-          'name': 'add_layer',
-          'description': 'Add a lens or adjustment layer to the timeline.',
-          'parameters': {
-            'type': 'object',
-            'properties': {
-              'type': {'type': 'string', 'description': 'Layer type: lens or adjust'},
-              'effect': {'type': 'string', 'description': 'Effect name like vignette'},
-              'start': {'type': 'number', 'description': 'Start time in seconds'},
-              'end': {'type': 'number', 'description': 'End time in seconds'},
-            },
-            'required': ['type'],
-          },
-        },
-      },
-      {
-        'type': 'function',
-        'function': {
-          'name': 'undo',
-          'description': 'Undo the last timeline change.',
-          'parameters': {'type': 'object', 'properties': {}},
-        },
-      },
-      {
-        'type': 'function',
-        'function': {
-          'name': 'redo',
-          'description': 'Redo the last undone change.',
-          'parameters': {'type': 'object', 'properties': {}},
-        },
-      },
-      {
-        'type': 'function',
-        'function': {
-          'name': 'export',
-          'description': 'Export the edited project. Requires tap confirmation.',
-          'parameters': {'type': 'object', 'properties': {}},
-        },
-      },
-    ];
-  }
-
   Future<void> _speak(String text) async {
-    if (_tts == null) return;
-    try {
-      // Remove any markdown or special formatting for TTS
-      final cleaned = text.replaceAll(RegExp(r'[*_`#]'), '');
-      await _tts!.speak(cleaned);
-    } catch (error) {
-      debugPrint('TTS error: $error');
-    }
+    final cleaned = text.replaceAll(RegExp(r'[*_`#]'), '');
+    if (cleaned.trim().isEmpty) return;
+    await _tts.speak(cleaned);
   }
 
   VersionTileState tileState(DeriveMode mode) {
@@ -833,14 +1187,21 @@ class FlowModel extends ChangeNotifier {
       jobs.jobs.firstWhere((item) => item.mode == mode).progress;
 
   int enabledEffectCount(DeriveMode mode) =>
-      (effects[mode] ?? const <EffectSpec>[]).where((effect) => effect.enabled).length;
+      (effects[mode] ?? const <EffectSpec>[])
+          .where((effect) => effect.enabled)
+          .length;
 
   FpsTierInfo? get tier => probe == null ? null : planner.assess(probe!);
 
   @override
   void dispose() {
-    _speech?.cancel();
-    _tts?.stop();
+    _speech.cancel();
+    _tts.stop();
+    if (_ownsHttpClient) _httpClient.close();
+    final cap = capture;
+    if (cap is PlatformMasterCapture) {
+      cap.dispose();
+    }
     super.dispose();
   }
 }
@@ -849,4 +1210,16 @@ String _stem(LibraryClip? clip) {
   final label = clip?.label ?? clip?.id ?? 'clip';
   final cleaned = label.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '');
   return cleaned.isEmpty ? 'clip' : cleaned;
+}
+
+ClipProbe _probeFromMaster(CapturedMaster master) {
+  return ClipProbe(
+    frameRate: master.sourceFps,
+    duration: master.duration,
+    width: master.width,
+    height: master.height,
+    frameCount: master.sourceFps <= 0
+        ? 0
+        : (master.duration.inMilliseconds * master.sourceFps / 1000).round(),
+  );
 }

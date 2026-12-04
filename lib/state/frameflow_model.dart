@@ -21,7 +21,7 @@ class FrameFlowModel extends ChangeNotifier {
     List<MasterRecording>? masters,
     this.workDirectory,
     DateTime Function()? clock,
-  }) : capture = capture ?? const PlaceholderCapture(),
+  }) : capture = capture ?? defaultMasterCapture(),
        clock = clock ?? DateTime.now,
        pipeline =
            pipeline ??

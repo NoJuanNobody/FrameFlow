@@ -54,6 +54,9 @@ class FfmpegCommand {
   String get versionFilter {
     switch (plan.mode) {
       case DeriveMode.slowMotion:
+        if (plan.interpolate && plan.interpolatedFps != null) {
+          return 'minterpolate=fps=${plan.interpolatedFps}:mi_mode=mci,setpts=N/(${plan.outputFps}*TB)';
+        }
         return 'setpts=N/(${plan.outputFps}*TB)';
       case DeriveMode.normal:
         return 'fps=${plan.outputFps}';
