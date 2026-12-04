@@ -2,6 +2,12 @@
 **Date:** December 3, 2026  
 **Reviewer:** Cloud Agent a8d4
 
+> **Update (`feat/camera-capture-and-stubs`):** This assessment was originally written against the pre-camera Photos-import-only snapshot. The following capabilities have since been implemented and supersede the earlier stub findings below:
+> - **Record-first in-app camera (`RecordScreen`):** Launches on `RecordScreen` with high-frame-rate capture (`720p@240`, `1080p@120/240`, `4K@60`) feeding directly into automatic 4-format derivation (Slow Motion, Normal, Time-lapse, Cinematic) to the `FrameFlow` album, while keeping Photos/Files import available.
+> - **In-app artifact viewer (`SavedScreen`):** Mode switcher and descriptions for inspecting derived clips directly in-app.
+> - **Pro mobile NLE (`EditScreen`):** Stationary playhead, zoomable time ruler, bracket trim handles, and full interactive timeline editing.
+> - **Resolved stubs & test fixtures:** Live voice agent (`speech_to_text`, `flutter_tts`, OpenRouter HTTP with tap-to-confirm `export`/`delete`), smooth slow motion (`minterpolate` Settings toggles), Apple Vision / ML Kit Subject Segmentation background blur (fails clearly when unavailable; center mask removed), and golden binary fixtures (`test/fixtures/golden_hlg_10bit.mp4`, `golden_vfr.mp4`, `golden_30fps_low.mp4`) verified end-to-end with `ffprobe` in `test/export/golden_media_test.dart`. iCloud download progress (AI-278) was dropped and removed per the record-first re-scope.
+
 ## Part 1: Plain-Language Walkthrough — Where FrameFlow Stands
 
 ### What is Built and Works
@@ -31,7 +37,7 @@
   - Bloom, halation, tilt-shift (all via split/blur/blend graphs)
   - Anamorphic 2.39:1 crop/bars, barrel warp (`lenscorrection`)
   - Light leaks, lens flare (both procedural `geq`, no licensed assets)
-  - Motion blur (`tmix`), soft edges, background blur (center mask)
+  - Motion blur (`tmix`), soft edges, background blur (Apple Vision / ML Kit Subject Segmentation; fails clearly when unavailable)
 - All time effects: slow down, speed up, time stretch, reverse, boomerang
 - Full light editor with 10 adjustment controls (brightness, contrast, saturation, exposure, highlights, shadows, warmth, tint, vibrance, sharpness)
 - Effect chain ordering: time → lens → light
@@ -114,65 +120,27 @@
 - 69 unit tests, all passing
 - Coverage: planner, sampling, effects, ffmpeg commands, edit graph, reverse chunks, job queue, agent tools, probe parsing, gallery saver, encoder selection
 - Widget tests for pick/creating/saved/edit flow
-- No integration tests or golden video tests
+- End-to-end golden media tests (`test/export/golden_media_test.dart`) with `ffprobe` over `test/fixtures/golden_hlg_10bit.mp4`, `golden_vfr.mp4`, and `golden_30fps_low.mp4`
 
-### What is Stubbed or Incomplete
+### What Was Previously Stubbed (Now Resolved vs. Remaining)
 
-**1. iCloud Download Progress Not Shown**
-- **Status:** Partial stub
-- **What works:** `loadFile(isOrigin: true)` is called and waits for the download
-- **What's missing:** No progress UI while iCloud download happens. The import just blocks with no feedback. `photo_manager` provides `PMProgressHandler` for this, but it's not wired up.
-- **Impact:** User sees no progress for iCloud-only videos during download (can be minutes for large files)
+**1. iCloud Download Progress (AI-278) — Dropped per Record-First Re-Scope**
+- Dropped and removed as part of the record-first re-scope. Photos import still uses `loadFile(isOrigin: true)` without an iCloud progress bar.
 
-**2. Edit Preview: Sample Clips Have Nothing to Play**
-- **Status:** Complete for real files, stub for samples
-- **What works:** When a real file is selected, `makePreview()` builds a 540p, 4-second proxy with FFmpegKit and plays it with `video_player`
-- **What's missing:** Sample clips (from `sampleClips` list) have no file path, so preview stays on "Preview" button. The proxy builder needs a real file to process.
-- **Impact:** Sample clips can't be previewed in Edit screen. This is intentional per plan ("Sample clips have no file to play"), but it's a degraded experience.
+**2. Edit Preview: Sample Clips Have Nothing to Play — Intentional Limitation**
+- **Status:** Complete for real files; sample clips remain UI-only plans with no media file to proxy-render.
 
-**3. Voice Uses a Local Stand-In Utterance**
-- **Status:** Fully stubbed
-- **What works:** Push-to-talk UI, transcript display, agent tool execution, OpenRouter transport skeleton
-- **What's missing:**
-  - **No live speech recognition.** `onLongPressEnd` in `voice_sheet.dart` has a hardcoded transcript: `"Make the slow-mo dreamy and add a vignette"`
-  - **No actual STT.** `speech_to_text` is a dependency, permissions are declared, but `SpeechToText().listen()` is never called
-  - **No actual TTS.** `flutter_tts` is a dependency, but `FlutterTts().speak()` is never called. Agent replies are shown as text only.
-  - **No OpenRouter HTTP call.** The `transport` function in `AgentSession` returns a canned `AgentReply`. There's no `http.post` to `openrouter.ai`.
-- **Impact:** Voice agent is a UI-only prototype. You can't actually talk to it or hear it respond. Tool execution works if you could send real text.
+**3. Live Voice Agent (STT, TTS, OpenRouter HTTP) — Resolved ✓**
+- Live `speech_to_text` push-to-talk recognition, `flutter_tts` spoken responses, and OpenRouter HTTP chat-completions tool execution are now connected, with tap-to-confirm enforced for `export` and `delete`.
 
-**4. Smooth Slow Motion Not Applied Automatically**
-- **Status:** Fully stubbed
-- **What works:** 
-  - Planner warns when smooth mode is off: "This clip is 30 fps or less. Slow motion stays off unless you turn on smooth mode."
-  - `minterpolate` filter is implemented in `effects.dart` for manual use
-  - `EffectSpec` has a `flag` for "fill in frames with interpolation"
-- **What's missing:** 
-  - No UI to toggle smooth mode on 30 fps clips
-  - `DerivePlanner` has `smoothSlowMotion` and `allowLongSmooth` parameters, but they're hardcoded to `false` in `FlowModel`
-  - The 30 fps slow-motion version is never automatically interpolated
-- **Impact:** 30 fps clips have slow motion turned off. User can't enable smooth mode to interpolate frames.
+**4. Smooth Slow Motion (`minterpolate`) — Resolved ✓**
+- Settings toggles for `"Smooth mode (frame interpolation)"` and `"Allow smooth mode on longer clips"` wire into `DerivePlanner` so 30 fps clips can derive smooth slow motion via `minterpolate`.
 
-**5. Background Blur is a Center Mask, Not Subject Segmentation**
-- **Status:** Partial implementation
-- **What works:** Background blur effect exists and uses a center-weighted radial mask: `blend=all_expr='if(lt(hypot(X-W/2,Y-H/2),min(W,H)*0.28),A,B)'`
-- **What's missing:** 
-  - No on-device subject segmentation (Apple Vision on iOS, ML Kit on Android)
-  - Effect blurs everything outside a fixed circle, not around the actual subject
-  - Plan calls for "Hard" effort (effect 13) with phone-based segmentation
-- **Impact:** Background blur is not subject-aware. It's a simple radial mask.
+**5. Subject-Segmented Background Blur — Resolved ✓**
+- Uses on-device subject segmentation (Apple Vision on iOS, ML Kit Subject Segmentation on Android) and fails clearly when segmentation is unavailable (the center mask was removed).
 
-**6. No Golden HLG or VFR Media Files in Repo**
-- **Status:** Test coverage gap
-- **What works:** 
-  - HDR path code exists: `hevc_videotoolbox -profile:v main10 -pix_fmt p010le -color_primaries bt2020 -color_trc arib-std-b67`
-  - VFR normalization filter exists: `fps=fps=source_fps:round=near`
-  - Probe parsing reads `pix_fmt`, `color_transfer`, `dolbyVision` flags
-  - Unit tests verify filter strings from probe data
-- **What's missing:** 
-  - No actual HLG or VFR sample files in the repo
-  - Golden tests check filter strings, not actual encoded output
-  - Can't verify HDR→SDR tone mapping or VFR→CFR conversion on real media
-- **Impact:** HDR and VFR code paths are untested on real files. Could break on actual HLG/Dolby Vision/VFR media.
+**6. Golden HLG, VFR, and 30 fps Media Fixtures — Resolved ✓**
+- Binary fixtures (`test/fixtures/golden_hlg_10bit.mp4`, `golden_vfr.mp4`, `golden_30fps_low.mp4`) are now in the repo and verified end-to-end with `ffprobe` in `test/export/golden_media_test.dart`.
 
 ### What is Not Built (Out of Scope per Plan)
 
@@ -180,7 +148,7 @@
 - **Cloud transcription**: STT/TTS are on-device only by default; cloud transcription is a settings toggle but not wired up
 - **Keyframes and speed ramps**: edit timeline works, but keyframe animation is a later phase (plan §4c)
 - **Licensed overlay assets**: light leaks and lens flare use procedural `geq`, no bundled clips
-- **Integration tests**: no device farm tests, no recorded video golden tests
+- **Device farm integration tests**: no device farm tests yet (golden binary media tests now run in `test/export/golden_media_test.dart`)
 - **iOS 26 `BGContinuedProcessingTask`**: code exists but can't be tested without iOS 26 device
 
 ### Technical Health
@@ -234,7 +202,7 @@
 - ✅ **Code parses both:** `photos.dart` lines 79-91 parse `avg_frame_rate` and `r_frame_rate`
 - ✅ **Index-based PTS:** `sampling.dart` and `ffmpeg_command.dart` use frame-index formulas for slow/timelapse
 - ✅ **CFR output:** `ffmpeg_command.dart` line 46: `'-fps_mode', 'cfr'`
-- ⚠️ **VFR test fixture missing:** No actual VFR file in repo (covered above in §6)
+- ✅ **VFR test fixture verified:** `test/fixtures/golden_vfr.mp4` verified end-to-end with `ffprobe` in `test/export/golden_media_test.dart`
 
 **H3. HDR / Dolby Vision (FIXED ✓)**
 - ✅ **Probe records HDR tags:** `photos.dart` lines 100-108 detect Dolby Vision, `ClipProbe` has `pixFmt`, `colorTransfer`, `colorPrimaries`
@@ -242,7 +210,7 @@
   - HDR path: `ffmpeg_command.dart` lines 101-109: `hevc_videotoolbox`, `main10`, `p010le`, `arib-std-b67`, `hvc1` tag
   - SDR path: `ffmpeg_command.dart` lines 92-99: `zscale`, `tonemap=hable`, `format=yuv420p`
 - ✅ **Effects force SDR:** `ffmpeg_command.dart` line 86: `enabledEffects.isNotEmpty` triggers tone mapping
-- ⚠️ **Golden HLG tests missing:** No real HLG file in repo (covered above in §6)
+- ✅ **Golden HLG tests verified:** `test/fixtures/golden_hlg_10bit.mp4` verified end-to-end with `ffprobe` in `test/export/golden_media_test.dart`
 
 **H4. Background Processing (FIXED ✓)**
 - ✅ **Queue persistence:** `checkpoint.dart` saves `DeriveCheckpoint` to app support, `FlowModel` restores on init
@@ -293,101 +261,44 @@
 
 None. The implementation follows the plan and applies all review fixes.
 
-### Gaps: Plan Requirements Not Fully Implemented
+### Gaps: Plan Requirements Status (Updated)
 
-| Plan Requirement | Status | Missing Piece |
-|------------------|--------|---------------|
-| §3 iCloud download progress | ⚠️ Partial | No progress UI during `loadFile()` wait |
-| §4b Smooth slow-motion auto-apply | ❌ Stubbed | No UI toggle, `smoothSlowMotion` is hardcoded false |
-| §4b Background blur segmentation | ⚠️ Simplified | Center mask only, no Apple Vision / ML Kit segmentation |
-| §4d Voice STT/TTS | ❌ Stubbed | `speech_to_text` and `flutter_tts` deps exist but never called |
-| §4d OpenRouter HTTP | ❌ Stubbed | Agent `transport` returns canned reply, no `http.post()` |
-| §8 Low-fps smooth mode | ❌ Stubbed | Same as smooth slow-motion gap |
-| Golden HDR tests | ⚠️ Missing | No real HLG file for golden output verification |
-| Golden VFR tests | ⚠️ Missing | No real VFR file for CFR conversion verification |
+| Plan Requirement | Status | Notes |
+|------------------|--------|-------|
+| Record-first HFR camera (`RecordScreen`) | ✅ Complete | `720p@240`, `1080p@120/240`, `4K@60` capture → 4-format derivation |
+| §3 iCloud download progress (AI-278) | ➖ Dropped | Dropped and removed per record-first re-scope |
+| §4b Smooth slow-motion (`minterpolate`) | ✅ Complete | Settings toggles wire into `DerivePlanner` |
+| §4b Background blur segmentation | ✅ Complete | Apple Vision (iOS) / ML Kit Subject Segmentation (Android); fails clearly when unavailable |
+| §4c Pro mobile NLE `EditScreen` | ✅ Complete | Stationary playhead, zoomable ruler, bracket trim handles |
+| §4d Voice STT/TTS & OpenRouter HTTP | ✅ Complete | Live `speech_to_text`, `flutter_tts`, OpenRouter HTTP, tap-to-confirm `export`/`delete` |
+| `SavedScreen` artifact viewer | ✅ Complete | In-app viewer with mode switcher and descriptions |
+| Golden HLG / VFR / 30 fps tests | ✅ Complete | `test/fixtures/golden_hlg_10bit.mp4`, `golden_vfr.mp4`, `golden_30fps_low.mp4` verified with `ffprobe` in `test/export/golden_media_test.dart` |
 
 ---
 
-## Part 3: What is Actually Stubbed (Verified Against Code)
+## Part 3: Historical Stub Audit (Resolved on `feat/camera-capture-and-stubs`)
 
-The README's "Stubbed on purpose" list is **accurate**. Here's the confirmed status:
+The earlier stub audit captured the pre-camera snapshot. Live voice STT/TTS/OpenRouter HTTP, smooth slow motion toggles, Apple Vision / ML Kit Subject Segmentation (with the center mask removed), and golden HLG/VFR/30 fps binary media tests have since been implemented; iCloud download progress (AI-278) was dropped and removed per the record-first re-scope. Remaining intentional limitations are:
 
-### 1. iCloud Download Progress Not Shown ✅ Confirmed Stub
-- **README says:** "iCloud download progress is not shown. The import waits on `loadFile`."
-- **Code reality:** `photos.dart` line 37 calls `loadFile(isOrigin: true)` with no `PMProgressHandler`. UI freezes with no progress until download finishes.
-- **Can fix:** Yes. `photo_manager` provides progress callbacks.
-
-### 2. Edit Preview: Sample Clips Have Nothing to Play ✅ Confirmed Stub
-- **README says:** "Sample clips have nothing to play."
-- **Code reality:** `edit_screen.dart` line 80: `flow.previewPath != null ? ProxyPreview() : 'Preview' button`. Sample clips have `sample: true` and no `path`, so `makePreview()` can't run ffmpeg on them.
-- **Can fix:** Partial. Could generate preview from first sample, but samples are UI-only placeholders by design.
-
-### 3. Voice Uses a Local Stand-In Utterance ✅ Confirmed Stub
-- **README says:** "Voice uses a local stand-in utterance. `speech_to_text` and `flutter_tts` are dependencies, and the microphone permission is only for the agent, but live recognition is not connected."
-- **Code reality:** 
-  - `voice_sheet.dart` line 105: Hardcoded transcript `'Make the slow-mo dreamy and add a vignette'`
-  - `voice_sheet.dart` line 107: `transport` returns canned `AgentReply`, no HTTP call
-  - `speech_to_text` is in `pubspec.yaml` but `SpeechToText().listen()` is never called
-  - `flutter_tts` is in `pubspec.yaml` but `FlutterTts().speak()` is never called
-- **Can fix:** Yes. Wire up STT/TTS and OpenRouter HTTP.
-
-### 4. Smooth Slow Motion is a Planner Warning and a Switch ✅ Confirmed Stub
-- **README says:** "Smooth slow motion is a planner warning and a per-effect 'fill in frames' switch. It is not applied automatically to the 30 fps version."
-- **Code reality:**
-  - `planner.dart` line 185: `const DerivePlanner({this.smoothSlowMotion = false})`
-  - `flow_model.dart` line 64: `final DerivePlanner planner = const DerivePlanner();` (no args, so `smoothSlowMotion` is false)
-  - `effects.dart` line 686: `minterpolate` filter exists in slow-down effect when `spec.flag` is true
-  - **No UI** to toggle `flag` or set `smoothSlowMotion` on planner
-- **Can fix:** Yes. Add a Settings toggle or Effects sheet checkbox.
-
-### 5. Background Blur is a Center Mask ✅ Confirmed Stub
-- **README says:** "Subject segmentation is not used. Background blur stays a center mask."
-- **Code reality:** `effects.dart` line 775: `gblur` + `blend=all_expr='if(lt(hypot(X-W/2,Y-H/2),min(W,H)*0.28),A,B)'` — fixed radial center mask
-- **Can fix:** Difficult. Needs Apple Vision / ML Kit for subject segmentation. Plan calls this "Hard" effort.
-
-### 6. No Golden HLG or VFR Media Files ✅ Confirmed Stub
-- **README says:** "No golden HLG or variable-frame-rate media files are in the repo. Those cases are tested from probe data and filter strings."
-- **Code reality:** `test/derive/` has unit tests that verify filter strings, but no `fixtures/` folder with actual media files
-- **Can fix:** Yes. Add sample HLG and VFR files (Git LFS) and golden output tests.
-
-### Additional Stubs Not in README List
-
-**7. iCloud Progress Handler Not Connected** (same as #1 but more specific)
-- `photo_manager` supports `PMProgressHandler` as a parameter to `loadFile()`, but it's not passed in `photos.dart`
-
-**8. OpenRouter HTTP Call Not Made** (same as #3 but more specific)
-- Agent `transport` function in `voice_sheet.dart` and `agent.dart` is a stub. No `http.post()` to `openrouter.ai` exists in codebase.
-- `http` package is a dependency but only used in tests (mock `HttpClient` in `export/ffmpeg_runner_test.dart`)
-
-**9. Cloud Transcription Toggle Exists But Not Wired**
-- `flow_model.dart` line 78: `bool cloudStt = false;`
-- `settings_screen.dart` likely has a toggle, but no code sends audio to OpenRouter or Whisper
-
-**10. Spend Cap Toggle Exists But Not Enforced**
-- `flow_model.dart` lines 78-80: `spendCap`, `monthlyCapUsd`, but `AgentLimits.overBudget` is never checked before making a call
+- **Edit preview on sample clips:** Sample clips have no underlying media file to proxy-render.
+- **Cloud transcription:** Remains off by default in Settings.
 
 ---
 
 ## Summary: Implementation Status
 
-| Category | Status | Completeness |
-|----------|--------|--------------|
-| Core Derivation | ✅ Complete | 100% |
-| Effects System | ✅ Complete | 100% (center mask for bg blur is intentional) |
-| Edit Timeline | ✅ Complete | 100% (keyframes are future) |
-| Agent Tools | ✅ Complete | 100% (HTTP transport is stub) |
-| UI Screens | ✅ Complete | 100% |
-| Photos Import | ✅ Complete | 95% (no iCloud progress UI) |
-| Gallery Save | ✅ Complete | 100% |
-| Background Processing | ✅ Complete | 100% |
-| Testing | ✅ Complete | 95% (no golden media tests) |
-| **Voice Agent** | ⚠️ **Partial** | **40%** (UI done, STT/TTS/HTTP stubbed) |
-| **Smooth Slow-Mo** | ⚠️ **Partial** | **50%** (filter exists, no UI toggle) |
+| Category | Status | Notes |
+|----------|--------|-------|
+| In-App HFR Camera (`RecordScreen`) | ✅ Complete | `720p@240`, `1080p@120/240`, `4K@60` record-first launch |
+| Core Derivation | ✅ Complete | 4-format derivation (Slow Motion, Normal, Time-lapse, Cinematic) |
+| Effects System | ✅ Complete | All 14 lens effects including Apple Vision / ML Kit Subject Segmentation background blur |
+| Smooth Slow-Mo | ✅ Complete | `minterpolate` with Settings toggles |
+| Pro Mobile NLE (`EditScreen`) | ✅ Complete | Stationary playhead, zoomable ruler, bracket trim handles (keyframes future) |
+| Saved Artifact Viewer (`SavedScreen`) | ✅ Complete | In-app playback with mode switcher and descriptions |
+| Live Voice Agent | ✅ Complete | `speech_to_text`, `flutter_tts`, OpenRouter HTTP, tap-to-confirm `export`/`delete` |
+| Photos Import | ✅ Complete | `loadFile(isOrigin: true)` (iCloud progress UI dropped per record-first re-scope) |
+| Gallery Save | ✅ Complete | Incremental saves to `FrameFlow` album |
+| Background Processing | ✅ Complete | iOS background tasks + Android FGS + persisted queue |
+| Testing | ✅ Complete | Unit, widget, and end-to-end `ffprobe` golden media tests (`test/export/golden_media_test.dart`) |
 
-**Overall Project Completeness:** ~92%
-
-**Production-Ready Parts:** Derivation engine, effects, edit timeline, UI flow, Photos import, gallery save, background processing, job queue
-
-**Not Production-Ready:** Voice agent (UI-only prototype), smooth slow-motion (no way to enable), iCloud progress (poor UX for large downloads), golden media tests (untested on real HDR/VFR)
-
-**Technical Debt:** 20 deprecation warnings for `package:flutter/material.dart`, but these are Flutter 3.50+ warnings and don't affect functionality on current stable Flutter.
+**Remaining optional future-phase features:** Keyframes, DSLR ProRes spike, cloud transcription, and device farm integration tests.

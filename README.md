@@ -1,8 +1,8 @@
 # FrameFlow
 
-FrameFlow turns one video you already have into four. You pick a clip from Photos. The app reads the original file, probes the real frame rate, and derives slow motion, normal speed, time-lapse, and cinematic versions. It does not open the camera and it does not record.
+FrameFlow is a record-first video studio that turns one high-frame-rate capture into four ready-to-use versions. The app launches directly on `RecordScreen` with an in-app high-frame-rate camera (`720p@240`, `1080p@120/240`, and `4K@60`), and also supports importing existing clips from Photos or Files. It probes the real frame rate, automatically derives Slow Motion, Normal, Time-lapse, and Cinematic versions into the `FrameFlow` album, lets you inspect them in an in-app artifact viewer on `SavedScreen`, and opens into a pro mobile NLE `EditScreen`.
 
-The phone UI follows the nine FigCraft frames in [`design/ffd`](design/ffd): Pick, Creating, Saved, Effects (Lens, Time, Light), Edit, Voice, and Settings. The product rules live in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). The review that those rules absorbed is [`docs/PLAN_REVIEW.md`](docs/PLAN_REVIEW.md).
+The phone UI builds on the FigCraft frames in [`design/ffd`](design/ffd) and adds the record-first camera flow: Record, Pick, Creating, Saved (with in-app artifact viewer), Effects (Lens, Time, Light), Edit (pro mobile NLE), Voice, and Settings. The original product plan lives in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) and its review is in [`docs/PLAN_REVIEW.md`](docs/PLAN_REVIEW.md).
 
 ## Run
 
@@ -49,13 +49,13 @@ Each version can fail on its own. The queue can pause with “Paused — tap to 
 
 ## Effects, edit, voice
 
-Effects run after the version’s own retiming, in this order: time, then lens, then light. All 14 lens effects have a filter: fisheye (`v360`), vignette, grain, color fringe (`chromashift`), bloom, halation, tilt-shift, anamorphic, barrel (`lenscorrection`), light leaks, lens flare, motion blur, soft edges, and background blur. Light leaks and lens flare are drawn with `geq`. No licensed overlay clips are bundled. Background blur is a center-weighted mask, not on-device subject segmentation. Lens flare and background blur are marked Slow.
+Effects run after the version’s own retiming, in this order: time, then lens, then light. All 14 lens effects have a filter: fisheye (`v360`), vignette, grain, color fringe (`chromashift`), bloom, halation, tilt-shift, anamorphic, barrel (`lenscorrection`), light leaks, lens flare, motion blur, soft edges, and background blur. Light leaks and lens flare are drawn with `geq`. No licensed overlay clips are bundled. Background blur uses on-device subject segmentation (Apple Vision on iOS, ML Kit Subject Segmentation on Android) to isolate the foreground subject, and fails clearly when segmentation is unavailable. Lens flare and background blur are marked Slow.
 
 Timeline layers that ffmpeg can window use `enable='between(t,a,b)'`. Fisheye, reverse, minterpolate, and graph filters use split, filter, and `overlay=enable=` instead. Reverse runs after the clip is already at the output rate, in chunks that stay under 512 MB and two seconds.
 
-The edit screen is a JSON edit decision list. Only `TimelineEditor` mutates it. Undo and redo restore snapshots. Export is a separate file. Play builds a 540p, four-second proxy with the same runner the phone uses and plays it with `video_player` when the source is a real file. Sample clips have no file to play.
+`EditScreen` is a pro mobile NLE backed by a JSON edit decision list, with a stationary playhead, zoomable time ruler, bracket trim handles, clip/layer tracks, split, reorder, speed, reverse, and unlimited session undo/redo. Only `TimelineEditor` mutates the EDL. Export writes a separate file to the `FrameFlow` album. Play builds a 540p, four-second proxy with the same runner the phone uses and plays it with `video_player` when the source is a real file. Sample clips have no file to play.
 
-The voice sheet talks to OpenRouter only at `https://openrouter.ai/api/v1/chat/completions`. You type the model name. The key is stored with `flutter_secure_storage` (iOS keychain `first_unlock_this_device`, Android default RSA-OAEP and AES-GCM). Logs pass through `redactSecrets`. Tool calls stop after 8 rounds. `get_project` returns ids and parameters, never file paths. Export and delete always need a tap. Cloud transcription and the monthly spend cap are off until you turn them on.
+The live voice agent uses on-device `speech_to_text` for push-to-talk recognition, `flutter_tts` for spoken confirmations, and OpenRouter at `https://openrouter.ai/api/v1/chat/completions` for tool execution. You type the model name in Settings. The key is stored with `flutter_secure_storage` (iOS keychain `first_unlock_this_device`, Android default RSA-OAEP and AES-GCM). Logs pass through `redactSecrets`. Tool calls stop after 8 rounds. `get_project` returns ids and parameters, never file paths. `export` and `delete` always require explicit tap-to-confirm. Cloud transcription and the monthly spend cap are off until you turn them on.
 
 ## Picture and licensing
 
@@ -69,31 +69,23 @@ The phone links `ffmpeg_kit_flutter_new_full` (LGPL, zimg, VideoToolbox, MediaCo
 
 Fully implemented and covered by tests:
 
+- In-app high-frame-rate camera recording on `RecordScreen` (launch screen) supporting `720p@240`, `1080p@120/240`, and `4K@60`, feeding directly into automatic 4-format derivation (Slow Motion, Normal, Time-lapse, Cinematic) and saving to the `FrameFlow` album.
 - Derive math, index-based `setpts`, `fps=` for normal and cinematic, cinematic `tmix`, audio policy, hardware encoder arguments, no `libx264`.
-- Frame-rate tiers, automatic time-lapse, slo-mo rejection under 100 fps, VFR and HDR probe parsing, storage estimate.
-- All 14 lens filters, time controls, light controls, chain order, timeline `enable` versus overlay.
+- Frame-rate tiers, automatic time-lapse, smooth slow motion (`minterpolate`) via Settings toggles ("Smooth mode (frame interpolation)" and "Allow smooth mode on longer clips"), slo-mo rejection under 100 fps, VFR and HDR probe parsing, storage estimate.
+- All 14 lens filters (including on-device Apple Vision / ML Kit subject-segmented background blur), time controls, light controls, chain order, timeline `enable` versus overlay.
 - Chunked reverse planner.
-- Edit decision list, undo, redo, split, trim nudge, edit filter graph.
-- Agent tool checks, confirm-before-export-and-delete, round cap, secret redaction, pinned URL.
-- Pick, Creating (with an Effects sheet on every tile), Saved, Edit, Voice, and Settings screens. Sample clips exercise the flow when Photos is empty. A sample is labeled as a plan, not a saved file.
-- Photos import asks for the original file (`loadFile(isOrigin: true)`) and re-probes it with FFprobeKit on a phone. Files import refuses RAW and plans a 1080p HEVC proxy. Saves go to a FrameFlow album when `gal` can create one.
+- Pro mobile NLE `EditScreen` with stationary playhead, zoomable time ruler, bracket trim handles, JSON edit decision list, undo, redo, split, trim nudge, and edit filter graph.
+- Live voice agent using `speech_to_text`, `flutter_tts`, and OpenRouter HTTP tool calling, with tap-to-confirm `export` and `delete`, round cap, secret redaction, and pinned URL.
+- `RecordScreen`, `Pick`, `Creating` (with an Effects sheet on every tile), `SavedScreen` (with in-app artifact viewer and mode switcher), `EditScreen`, `Voice`, and `Settings` screens. Sample clips exercise the flow when Photos is empty. A sample is labeled as a plan, not a saved file.
+- Photos import asks for the original file (`loadFile(isOrigin: true)`) and re-probes with FFprobeKit on a phone. Files import refuses RAW and plans a 1080p HEVC proxy. Saves go to the `FrameFlow` album when `gal` can create one.
+- Golden binary media fixtures (`test/fixtures/golden_hlg_10bit.mp4`, `golden_vfr.mp4`, `golden_30fps_low.mp4`) verified end-to-end with `ffprobe` in `test/export/golden_media_test.dart`.
 - FFmpegKit statistics drive the progress on each Creating tile. Cancel stops the session. The queue is written to app support and, after a kill, unfinished versions come back as “Paused — tap to continue”.
 - iOS asks for extra background time and, on iOS 26, submits a `BGContinuedProcessingTask`. Android runs a foreground service with a progress notification (`dataSync`, and `mediaProcessing` on API 35).
 
-Fully implemented (previously stubbed):
-
-- iCloud download progress is shown as "Downloading from iCloud… N%" while `loadFile` waits.
-- Voice agent: `speech_to_text` for on-device STT, `flutter_tts` for spoken responses, and OpenRouter HTTP calls for tool execution. Microphone permission is requested, and the API key you save is used for chat completions. Push-to-talk activates live recognition.
-- Smooth slow motion: Settings toggles for "Smooth mode (frame interpolation)" and "Allow smooth mode on longer clips". The planner uses `minterpolate` when enabled. 30 fps clips can now derive smooth slow motion.
-
 Intentional limitations:
 
-- iCloud download progress is not shown. The import waits on `loadFile`.
 - The edit preview builds a 540p proxy when a real file is selected. Sample clips have nothing to play.
-- Voice uses a local stand-in utterance. `speech_to_text` and `flutter_tts` are dependencies, and the microphone permission is only for the agent, but live recognition is not connected. No OpenRouter call is made without a key you save yourself.
-- Smooth slow motion is a planner warning and a per-effect “fill in frames” switch. It is not applied automatically to the 30 fps version.
-- Subject segmentation is not used. Background blur stays a center mask.
-- No golden HLG or variable-frame-rate media files are in the repo. Those cases are tested from probe data and filter strings.
+- No OpenRouter call is made without an API key you save yourself in Settings.
 
 ## Defaults you can change
 

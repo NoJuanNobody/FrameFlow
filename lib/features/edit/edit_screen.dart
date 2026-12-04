@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,8 @@ import '../../app/theme.dart';
 import '../../derive/edit_graph.dart';
 import '../../derive/edit_project.dart';
 import '../../derive/sampling.dart';
+import '../../export/ffmpeg_runner.dart';
+import '../../services/filmstrip.dart';
 import '../../state/flow_model.dart';
 import '../voice/voice_sheet.dart';
 import 'proxy_preview.dart';
@@ -67,6 +70,94 @@ class _EditScreenState extends ConsumerState<EditScreen> {
   double _saturation = 1.0;
   double _warmth = 6500.0;
 
+  // Filmstrip extractor cached per FfmpegRunner instance
+  FilmstripExtractor? _filmstrip;
+  FfmpegRunner? _filmstripRunner;
+
+  // Direct-manipulation drag & magnetic snapping state
+  static const double _snapThresholdPx = 8.0;
+  static const double _minLayerDuration = 0.2;
+  double? _snapGuideSeconds;
+  double? _lastSnapTarget;
+  double? _dragRawStart;
+  double? _dragRawEnd;
+  double? _dragRawClipEdge;
+
+  FilmstripExtractor _filmstripFor(FlowModel flow) {
+    if (_filmstrip == null || !identical(_filmstripRunner, flow.runner)) {
+      _filmstripRunner = flow.runner;
+      _filmstrip = FilmstripExtractor(runner: flow.runner);
+    }
+    return _filmstrip!;
+  }
+
+  List<double> _clipCutBoundaries(EditProject project) {
+    final cuts = <double>[0.0];
+    var cursor = 0.0;
+    for (final clip in project.clips) {
+      cursor += clip.timelineLength;
+      cuts.add(cursor);
+    }
+    return cuts;
+  }
+
+  double _clipTimelineStart(EditProject project, String clipId) {
+    var cursor = 0.0;
+    for (final clip in project.clips) {
+      if (clip.id == clipId) return cursor;
+      cursor += clip.timelineLength;
+    }
+    return cursor;
+  }
+
+  ({double value, double? snappedTo}) _snapTime(
+    double candidate,
+    Iterable<double> targets,
+  ) {
+    final thresholdSec = _snapThresholdPx / _pixelsPerSecond;
+    double? bestTarget;
+    var bestDist = double.infinity;
+    for (final target in targets) {
+      final dist = (candidate - target).abs();
+      if (dist <= thresholdSec && dist < bestDist) {
+        bestDist = dist;
+        bestTarget = target;
+      }
+    }
+    if (bestTarget != null) {
+      return (value: bestTarget, snappedTo: bestTarget);
+    }
+    return (value: candidate, snappedTo: null);
+  }
+
+  void _updateSnapFeedback(double? snappedTo) {
+    if (snappedTo != null) {
+      if (_lastSnapTarget == null ||
+          (snappedTo - _lastSnapTarget!).abs() > 1e-4) {
+        HapticFeedback.selectionClick();
+      }
+      _lastSnapTarget = snappedTo;
+      if (_snapGuideSeconds != snappedTo) {
+        setState(() => _snapGuideSeconds = snappedTo);
+      }
+    } else {
+      _lastSnapTarget = null;
+      if (_snapGuideSeconds != null) {
+        setState(() => _snapGuideSeconds = null);
+      }
+    }
+  }
+
+  void _clearDragState() {
+    _dragRawStart = null;
+    _dragRawEnd = null;
+    _dragRawClipEdge = null;
+    _lastSnapTarget = null;
+    if (_snapGuideSeconds != null) {
+      setState(() => _snapGuideSeconds = null);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -81,6 +172,26 @@ class _EditScreenState extends ConsumerState<EditScreen> {
     super.dispose();
   }
 
+  void _syncClipForTime(
+    FlowModel flow,
+    double time, {
+    bool haptic = false,
+  }) {
+    final hit = _clipUnderTime(flow.editor.project, time);
+    if (hit == null || hit.clip.id == _lastCrossedClipId) return;
+    if (haptic && _lastCrossedClipId != null) {
+      HapticFeedback.selectionClick();
+    }
+    _lastCrossedClipId = hit.clip.id;
+    if (_watchingExport) return;
+    final mode = _modeFromClip(hit.clip);
+    if (mode != null &&
+        flow.derivedPaths.containsKey(mode) &&
+        flow.activePreviewMode != mode) {
+      flow.selectPreviewMode(mode);
+    }
+  }
+
   void _onTimelineScrolled() {
     if (_programmaticScroll || !_timelineScroll.hasClients) return;
     final flow = ref.read(flowProvider);
@@ -91,20 +202,7 @@ class _EditScreenState extends ConsumerState<EditScreen> {
       0.0,
       total,
     );
-    final hit = _clipUnderTime(flow.editor.project, nextTime);
-    if (hit != null && hit.clip.id != _lastCrossedClipId) {
-      if (_lastCrossedClipId != null) {
-        HapticFeedback.selectionClick();
-      }
-      _lastCrossedClipId = hit.clip.id;
-      final mode = _modeFromClip(hit.clip);
-      if (mode != null &&
-          flow.derivedPaths.containsKey(mode) &&
-          !_watchingExport &&
-          flow.activePreviewMode != mode) {
-        flow.selectPreviewMode(mode);
-      }
-    }
+    _syncClipForTime(flow, nextTime, haptic: true);
     setState(() => _playhead = nextTime);
   }
 
@@ -124,13 +222,16 @@ class _EditScreenState extends ConsumerState<EditScreen> {
       return;
     }
     HapticFeedback.lightImpact();
+    final initialFlow = ref.read(flowProvider);
+    final startHead = _playhead >= project.duration - 0.05 ? 0.0 : _playhead;
     setState(() {
       _isPlaying = true;
-      if (_playhead >= project.duration - 0.05) {
-        _playhead = 0.0;
-        _scrollToTime(0.0);
+      if (startHead != _playhead) {
+        _playhead = startHead;
+        _scrollToTime(startHead);
       }
     });
+    _syncClipForTime(initialFlow, startHead);
     _playTimer?.cancel();
     _playTimer = Timer.periodic(const Duration(milliseconds: 33), (_) {
       if (!mounted) return;
@@ -144,6 +245,7 @@ class _EditScreenState extends ConsumerState<EditScreen> {
       if (next >= total) {
         next = 0.0;
       }
+      _syncClipForTime(flow, next);
       setState(() => _playhead = next);
       _scrollToTime(next);
     });
@@ -238,6 +340,230 @@ class _EditScreenState extends ConsumerState<EditScreen> {
     return null;
   }
 
+  List<EditLayer> _activeLayersAt(EditProject project, double playhead) {
+    return [
+      for (final layer in project.layers)
+        if (layer.start <= playhead && playhead <= layer.end) layer,
+    ];
+  }
+
+  String _lensEffectLabel(String? effect) {
+    if (effect == null || effect.isEmpty) return 'Lens';
+    for (final (id, label) in _lensEffects) {
+      if (id == effect) return label;
+    }
+    return effect;
+  }
+
+  /// Combines active Light (`adjust`) layers into a 4x5 [ColorFilter.matrix]
+  /// applying saturation, warmth (Kelvin shift around 6500K), contrast, and
+  /// brightness in real time on the video monitor.
+  List<double> _buildLightColorMatrix(List<EditLayer> adjustLayers) {
+    var brightness = 0.0;
+    var contrast = 1.0;
+    var saturation = 1.0;
+    var warmth = 6500.0;
+
+    for (final layer in adjustLayers) {
+      final p = layer.params;
+      brightness += (p['brightness'] as num?)?.toDouble() ?? 0.0;
+      contrast *= (p['contrast'] as num?)?.toDouble() ?? 1.0;
+      saturation *= (p['saturation'] as num?)?.toDouble() ?? 1.0;
+      warmth += ((p['warmth'] as num?)?.toDouble() ?? 6500.0) - 6500.0;
+    }
+
+    brightness = brightness.clamp(-1.0, 1.0);
+    contrast = contrast.clamp(0.2, 3.0);
+    saturation = saturation.clamp(0.0, 3.0);
+    warmth = warmth.clamp(2000.0, 12000.0);
+
+    // Rec. 709 luminance weights for saturation matrix.
+    const lumR = 0.2126;
+    const lumG = 0.7152;
+    const lumB = 0.0722;
+    final invSat = 1.0 - saturation;
+    final sr = invSat * lumR;
+    final sg = invSat * lumG;
+    final sb = invSat * lumB;
+
+    // Warmth shift around neutral 6500K.
+    final warmShift = ((warmth - 6500.0) / 3500.0).clamp(-1.0, 1.0);
+    final rGain = (1.0 + 0.14 * warmShift).clamp(0.75, 1.25);
+    final gGain = (1.0 + 0.03 * warmShift).clamp(0.9, 1.1);
+    final bGain = (1.0 - 0.16 * warmShift).clamp(0.75, 1.25);
+
+    final offset = 128.0 * (1.0 - contrast) + brightness * 255.0;
+
+    return <double>[
+      (sr + saturation) * rGain * contrast,
+      sg * rGain * contrast,
+      sb * rGain * contrast,
+      0.0,
+      offset,
+      sr * gGain * contrast,
+      (sg + saturation) * gGain * contrast,
+      sb * gGain * contrast,
+      0.0,
+      offset,
+      sr * bGain * contrast,
+      sg * bGain * contrast,
+      (sb + saturation) * bGain * contrast,
+      0.0,
+      offset,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+    ];
+  }
+
+  List<Widget> _buildMonitorLensOverlays(List<EditLayer> lensLayers) {
+    final effects = {
+      for (final layer in lensLayers)
+        if (layer.effect != null) layer.effect!,
+    };
+    final overlays = <Widget>[];
+
+    if (effects.contains('bloom') || effects.contains('halation')) {
+      final isHalation = effects.contains('halation');
+      overlays.add(
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              key: const Key('monitor-lens-bloom'),
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment.center,
+                  radius: 0.9,
+                  colors: [
+                    isHalation
+                        ? const Color(0x38FF6B4A)
+                        : const Color(0x38FFB86C),
+                    isHalation
+                        ? const Color(0x16FF9E64)
+                        : const Color(0x14FFD699),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.55, 1.0],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (effects.contains('vignette') || effects.contains('softEdges')) {
+      final strong = effects.contains('vignette');
+      overlays.add(
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              key: const Key('monitor-lens-vignette'),
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment.center,
+                  radius: 0.95,
+                  colors: [
+                    Colors.transparent,
+                    strong ? const Color(0x55000000) : const Color(0x38000000),
+                    strong ? const Color(0xBB000000) : const Color(0x88000000),
+                  ],
+                  stops: const [0.45, 0.82, 1.0],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (effects.contains('anamorphic')) {
+      overlays.add(
+        Positioned.fill(
+          child: IgnorePointer(
+            child: LayoutBuilder(
+              key: const Key('monitor-lens-anamorphic'),
+              builder: (context, constraints) {
+                final targetH = constraints.maxWidth / 2.39;
+                final barH = ((constraints.maxHeight - targetH) / 2).clamp(
+                  14.0,
+                  38.0,
+                );
+                return Column(
+                  children: [
+                    Container(height: barH, color: Colors.black),
+                    const Spacer(),
+                    Container(height: barH, color: Colors.black),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      );
+    }
+
+    return overlays;
+  }
+
+  Widget _buildActiveEffectsPill(List<EditLayer> activeLayers) {
+    final labels = <String>[];
+    for (final layer in activeLayers) {
+      final label = layer.type == 'adjust'
+          ? 'Light'
+          : _lensEffectLabel(layer.effect);
+      if (!labels.contains(label)) {
+        labels.add(label);
+      }
+    }
+    return Positioned(
+      top: 10,
+      left: 10,
+      right: 10,
+      child: IgnorePointer(
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: Container(
+            key: const Key('monitor-active-effects'),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xBD121318),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: FrameFlowTheme.accent.withValues(alpha: 0.7),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.auto_awesome,
+                  size: 12,
+                  color: Color(0xFFFACC15),
+                ),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    labels.join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final flow = ref.watch(flowProvider);
@@ -251,10 +577,64 @@ class _EditScreenState extends ConsumerState<EditScreen> {
         ? -1
         : project.clips.indexWhere((c) => c.id == selectedClip.id);
     final underPlayhead = _clipUnderTime(project, clampedPlayhead);
+    final activeLayers = _activeLayersAt(project, clampedPlayhead);
+    final activeAdjustLayers = [
+      for (final layer in activeLayers)
+        if (layer.type == 'adjust') layer,
+    ];
+    final activeLensLayers = [
+      for (final layer in activeLayers)
+        if (layer.type == 'lens') layer,
+    ];
 
-    final previewFile = (_watchingExport && flow.lastExportedEditPath != null)
-        ? flow.lastExportedEditPath
-        : flow.activePreviewPath;
+    final String? previewFile;
+    if (_watchingExport && flow.lastExportedEditPath != null) {
+      previewFile = flow.lastExportedEditPath;
+    } else if (underPlayhead != null &&
+        _isPlaying &&
+        (_modeFromClip(underPlayhead.clip) == null ||
+            !flow.derivedPaths.containsKey(
+              _modeFromClip(underPlayhead.clip),
+            )) &&
+        File(underPlayhead.clip.src).existsSync()) {
+      previewFile = underPlayhead.clip.src;
+    } else {
+      previewFile = flow.activePreviewPath;
+    }
+
+    Widget monitorBase = previewFile != null
+        ? ProxyPreview(
+            key: ValueKey(previewFile),
+            path: previewFile,
+            showControls: false,
+            externalPlaying: _isPlaying,
+            seekSeconds: underPlayhead?.localSeconds,
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Record a take to preview it here.',
+                style: TextStyle(color: FrameFlowTheme.muted),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                key: const Key('go-record'),
+                onPressed: () => flow.open(AppPage.record),
+                child: const Text('Go to camera'),
+              ),
+            ],
+          );
+
+    if (activeAdjustLayers.isNotEmpty) {
+      monitorBase = ColorFiltered(
+        key: const Key('monitor-light-filter'),
+        colorFilter: ColorFilter.matrix(
+          _buildLightColorMatrix(activeAdjustLayers),
+        ),
+        child: monitorBase,
+      );
+    }
 
     return Scaffold(
       backgroundColor: FrameFlowTheme.background,
@@ -389,29 +769,16 @@ class _EditScreenState extends ConsumerState<EditScreen> {
                   border: Border.all(color: FrameFlowTheme.line),
                 ),
                 alignment: Alignment.center,
-                child: previewFile != null
-                    ? ProxyPreview(
-                        key: ValueKey(previewFile),
-                        path: previewFile,
-                        showControls: false,
-                        externalPlaying: _isPlaying,
-                        seekSeconds: underPlayhead?.localSeconds,
-                      )
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            'Record a take to preview it here.',
-                            style: TextStyle(color: FrameFlowTheme.muted),
-                          ),
-                          const SizedBox(height: 8),
-                          TextButton(
-                            key: const Key('go-record'),
-                            onPressed: () => flow.open(AppPage.record),
-                            child: const Text('Go to camera'),
-                          ),
-                        ],
-                      ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  alignment: Alignment.center,
+                  children: [
+                    Center(child: monitorBase),
+                    ..._buildMonitorLensOverlays(activeLensLayers),
+                    if (activeLayers.isNotEmpty)
+                      _buildActiveEffectsPill(activeLayers),
+                  ],
+                ),
               ),
             ),
 
@@ -439,6 +806,7 @@ class _EditScreenState extends ConsumerState<EditScreen> {
                   onChanged: totalDuration > 0
                       ? (value) {
                           _stopPlayback();
+                          _syncClipForTime(flow, value);
                           setState(() => _playhead = value);
                           _scrollToTime(value);
                         }
@@ -724,138 +1092,572 @@ class _EditScreenState extends ConsumerState<EditScreen> {
                                   physics: const BouncingScrollPhysics(),
                                   child: SizedBox(
                                     width: totalCanvasW,
-                                    child: SingleChildScrollView(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 16,
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          // Time Ruler
-                                          SizedBox(
-                                            height: 24,
-                                            width: totalCanvasW,
-                                            child: CustomPaint(
-                                              painter: _TimeRulerPainter(
-                                                leadingPadding: halfW,
-                                                durationSeconds: math.max(
-                                                  totalDuration,
-                                                  4.0,
-                                                ),
-                                                pixelsPerSecond:
-                                                    _pixelsPerSecond,
-                                              ),
-                                            ),
+                                    child: Stack(
+                                      children: [
+                                        SingleChildScrollView(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 16,
                                           ),
-                                          const SizedBox(height: 6),
-
-                                          // Main Video Track (V1) — proportional color-coded clips + bracket trim handles
-                                          Padding(
-                                            padding: EdgeInsets.only(
-                                              left: halfW,
-                                              right: halfW,
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                for (final clip
-                                                    in project.clips)
-                                                  _ProportionalClipBlock(
-                                                    clip: clip,
-                                                    label: _friendlyClipName(
-                                                      clip,
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              // Time Ruler
+                                              SizedBox(
+                                                height: 24,
+                                                width: totalCanvasW,
+                                                child: CustomPaint(
+                                                  painter: _TimeRulerPainter(
+                                                    leadingPadding: halfW,
+                                                    durationSeconds: math.max(
+                                                      totalDuration,
+                                                      4.0,
                                                     ),
-                                                    color: _clipColor(clip),
-                                                    width: math.max(
-                                                      clip.timelineLength *
-                                                          _pixelsPerSecond,
-                                                      64.0,
-                                                    ),
-                                                    selected:
-                                                        selectedClip?.id ==
-                                                        clip.id,
                                                     pixelsPerSecond:
                                                         _pixelsPerSecond,
-                                                    onTap: () {
-                                                      HapticFeedback.selectionClick();
-                                                      setState(() {
-                                                        _selectedClipId =
-                                                            clip.id;
-                                                        _selectedLayerId = null;
-                                                        _watchingExport = false;
-                                                      });
-                                                      final mode =
-                                                          _modeFromClip(clip);
-                                                      if (mode != null &&
-                                                          flow.derivedPaths
-                                                              .containsKey(
-                                                                mode,
-                                                              )) {
-                                                        flow.selectPreviewMode(
-                                                          mode,
-                                                        );
-                                                      }
-                                                    },
-                                                    onTrimInDelta: (deltaSec) {
-                                                      flow.editor.nudgeTrim(
-                                                        clip.id,
-                                                        inDelta: deltaSec,
-                                                      );
-                                                      flow.refresh();
-                                                    },
-                                                    onTrimOutDelta: (deltaSec) {
-                                                      flow.editor.nudgeTrim(
-                                                        clip.id,
-                                                        outDelta: deltaSec,
-                                                      );
-                                                      flow.refresh();
-                                                    },
                                                   ),
-                                              ],
-                                            ),
-                                          ),
-
-                                          // Proportional Stacked Effect & Light Layer Tracks
-                                          if (project.layers.isNotEmpty) ...[
-                                            const SizedBox(height: 8),
-                                            for (final layer in project.layers)
-                                              Padding(
-                                                padding: EdgeInsets.only(
-                                                  left:
-                                                      halfW +
-                                                      (layer.start *
-                                                          _pixelsPerSecond),
-                                                  bottom: 6,
-                                                ),
-                                                child: _LayerBar(
-                                                  layer: layer,
-                                                  width: math.max(
-                                                    (layer.end - layer.start) *
-                                                        _pixelsPerSecond,
-                                                    92.0,
-                                                  ),
-                                                  selected:
-                                                      _selectedLayerId ==
-                                                      layer.id,
-                                                  onTap: () {
-                                                    setState(
-                                                      () => _selectedLayerId =
-                                                          layer.id,
-                                                    );
-                                                  },
-                                                  onDelete: () {
-                                                    HapticFeedback.lightImpact();
-                                                    flow.editor.deleteLayer(
-                                                      layer.id,
-                                                    );
-                                                    flow.refresh();
-                                                  },
                                                 ),
                                               ),
-                                          ],
-                                        ],
-                                      ),
+                                              const SizedBox(height: 6),
+
+                                              // Main Video Track (V1) — proportional filmstrip clips + bracket trim handles
+                                              Padding(
+                                                padding: EdgeInsets.only(
+                                                  left: halfW,
+                                                  right: halfW,
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    for (final clip
+                                                        in project.clips)
+                                                      _ProportionalClipBlock(
+                                                        clip: clip,
+                                                        label:
+                                                            _friendlyClipName(
+                                                              clip,
+                                                            ),
+                                                        color: _clipColor(clip),
+                                                        width: math.max(
+                                                          clip.timelineLength *
+                                                              _pixelsPerSecond,
+                                                          64.0,
+                                                        ),
+                                                        selected:
+                                                            selectedClip?.id ==
+                                                            clip.id,
+                                                        pixelsPerSecond:
+                                                            _pixelsPerSecond,
+                                                        filmstrip:
+                                                            _filmstripFor(flow),
+                                                        onTap: () {
+                                                          HapticFeedback.selectionClick();
+                                                          setState(() {
+                                                            _selectedClipId =
+                                                                clip.id;
+                                                            _selectedLayerId =
+                                                                null;
+                                                            _watchingExport =
+                                                                false;
+                                                          });
+                                                          final mode =
+                                                              _modeFromClip(
+                                                                clip,
+                                                              );
+                                                          if (mode != null &&
+                                                              flow.derivedPaths
+                                                                  .containsKey(
+                                                                    mode,
+                                                                  )) {
+                                                            flow.selectPreviewMode(
+                                                              mode,
+                                                            );
+                                                          }
+                                                        },
+                                                        onTrimInStart: () {
+                                                          _dragRawClipEdge =
+                                                              clip.inPoint;
+                                                          _lastSnapTarget =
+                                                              null;
+                                                        },
+                                                        onTrimInDelta: (deltaSec) {
+                                                          final speedSafe =
+                                                              clip.speed <= 0
+                                                              ? 1.0
+                                                              : clip.speed;
+                                                          final rawIn =
+                                                              ((_dragRawClipEdge ??
+                                                                          clip.inPoint) +
+                                                                      deltaSec)
+                                                                  .clamp(
+                                                                    0.0,
+                                                                    clip.outPoint -
+                                                                        0.1,
+                                                                  )
+                                                                  .toDouble();
+                                                          _dragRawClipEdge =
+                                                              rawIn;
+
+                                                          final clipStart =
+                                                              _clipTimelineStart(
+                                                                project,
+                                                                clip.id,
+                                                              );
+                                                          final candidateEnd =
+                                                              clipStart +
+                                                              (clip.outPoint -
+                                                                      rawIn) /
+                                                                  speedSafe;
+                                                          final targets =
+                                                              <double>[
+                                                                clampedPlayhead,
+                                                                for (final l
+                                                                    in project
+                                                                        .layers) ...[
+                                                                  l.start,
+                                                                  l.end,
+                                                                ],
+                                                              ];
+                                                          final snap =
+                                                              _snapTime(
+                                                                candidateEnd,
+                                                                targets,
+                                                              );
+                                                          var nextIn = rawIn;
+                                                          double? hitSnap;
+                                                          if (snap.snappedTo !=
+                                                              null) {
+                                                            final snappedIn =
+                                                                clip.outPoint -
+                                                                (snap.value -
+                                                                        clipStart) *
+                                                                    speedSafe;
+                                                            if (snappedIn >=
+                                                                    0.0 &&
+                                                                snappedIn <=
+                                                                    clip.outPoint -
+                                                                        0.1) {
+                                                              nextIn =
+                                                                  snappedIn;
+                                                              hitSnap =
+                                                                  snap.snappedTo;
+                                                            }
+                                                          }
+                                                          _updateSnapFeedback(
+                                                            hitSnap,
+                                                          );
+                                                          flow.editor.trim(
+                                                            clip.id,
+                                                            inPoint: nextIn,
+                                                          );
+                                                          flow.refresh();
+                                                        },
+                                                        onTrimOutStart: () {
+                                                          _dragRawClipEdge =
+                                                              clip.outPoint;
+                                                          _lastSnapTarget =
+                                                              null;
+                                                        },
+                                                        onTrimOutDelta: (deltaSec) {
+                                                          final speedSafe =
+                                                              clip.speed <= 0
+                                                              ? 1.0
+                                                              : clip.speed;
+                                                          final rawOut =
+                                                              math.max(
+                                                                clip.inPoint +
+                                                                    0.1,
+                                                                (_dragRawClipEdge ??
+                                                                        clip.outPoint) +
+                                                                    deltaSec,
+                                                              );
+                                                          _dragRawClipEdge =
+                                                              rawOut;
+
+                                                          final clipStart =
+                                                              _clipTimelineStart(
+                                                                project,
+                                                                clip.id,
+                                                              );
+                                                          final candidateEnd =
+                                                              clipStart +
+                                                              (rawOut -
+                                                                      clip.inPoint) /
+                                                                  speedSafe;
+                                                          final targets =
+                                                              <double>[
+                                                                clampedPlayhead,
+                                                                for (final l
+                                                                    in project
+                                                                        .layers) ...[
+                                                                  l.start,
+                                                                  l.end,
+                                                                ],
+                                                              ];
+                                                          final snap =
+                                                              _snapTime(
+                                                                candidateEnd,
+                                                                targets,
+                                                              );
+                                                          var nextOut = rawOut;
+                                                          double? hitSnap;
+                                                          if (snap.snappedTo !=
+                                                              null) {
+                                                            final snappedOut =
+                                                                clip.inPoint +
+                                                                (snap.value -
+                                                                        clipStart) *
+                                                                    speedSafe;
+                                                            if (snappedOut >=
+                                                                clip.inPoint +
+                                                                    0.1) {
+                                                              nextOut =
+                                                                  snappedOut;
+                                                              hitSnap =
+                                                                  snap.snappedTo;
+                                                            }
+                                                          }
+                                                          _updateSnapFeedback(
+                                                            hitSnap,
+                                                          );
+                                                          flow.editor.trim(
+                                                            clip.id,
+                                                            outPoint: nextOut,
+                                                          );
+                                                          flow.refresh();
+                                                        },
+                                                        onTrimEnd:
+                                                            _clearDragState,
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+
+                                              // Proportional Stacked Effect & Light Layer Tracks
+                                              if (project
+                                                  .layers
+                                                  .isNotEmpty) ...[
+                                                const SizedBox(height: 8),
+                                                for (final layer
+                                                    in project.layers)
+                                                  Padding(
+                                                    padding: EdgeInsets.only(
+                                                      left:
+                                                          halfW +
+                                                          (layer.start *
+                                                              _pixelsPerSecond),
+                                                      bottom: 6,
+                                                    ),
+                                                    child: _LayerBar(
+                                                      layer: layer,
+                                                      width: math.max(
+                                                        (layer.end -
+                                                                layer.start) *
+                                                            _pixelsPerSecond,
+                                                        92.0,
+                                                      ),
+                                                      selected:
+                                                          _selectedLayerId ==
+                                                          layer.id,
+                                                      pixelsPerSecond:
+                                                          _pixelsPerSecond,
+                                                      onTap: () {
+                                                        setState(
+                                                          () =>
+                                                              _selectedLayerId =
+                                                                  layer.id,
+                                                        );
+                                                      },
+                                                      onMoveStart: () {
+                                                        setState(
+                                                          () =>
+                                                              _selectedLayerId =
+                                                                  layer.id,
+                                                        );
+                                                        _dragRawStart =
+                                                            layer.start;
+                                                        _dragRawEnd = layer.end;
+                                                        _lastSnapTarget = null;
+                                                      },
+                                                      onMoveDelta: (deltaSec) {
+                                                        final length = math.max(
+                                                          (_dragRawEnd ??
+                                                                  layer.end) -
+                                                              (_dragRawStart ??
+                                                                  layer.start),
+                                                          _minLayerDuration,
+                                                        );
+                                                        final rawStart = math
+                                                            .max(
+                                                              0.0,
+                                                              (_dragRawStart ??
+                                                                      layer
+                                                                          .start) +
+                                                                  deltaSec,
+                                                            );
+                                                        _dragRawStart =
+                                                            rawStart;
+                                                        _dragRawEnd =
+                                                            rawStart + length;
+
+                                                        final targets =
+                                                            <double>[
+                                                              clampedPlayhead,
+                                                              ..._clipCutBoundaries(
+                                                                project,
+                                                              ),
+                                                            ];
+                                                        final startSnap =
+                                                            _snapTime(
+                                                              rawStart,
+                                                              targets,
+                                                            );
+                                                        final endSnap =
+                                                            _snapTime(
+                                                              rawStart + length,
+                                                              targets,
+                                                            );
+
+                                                        var nextStart =
+                                                            rawStart;
+                                                        double? hitSnap;
+                                                        if (startSnap
+                                                                    .snappedTo !=
+                                                                null &&
+                                                            endSnap.snappedTo !=
+                                                                null) {
+                                                          final startDist =
+                                                              (rawStart -
+                                                                      startSnap
+                                                                          .snappedTo!)
+                                                                  .abs();
+                                                          final endDist =
+                                                              ((rawStart +
+                                                                          length) -
+                                                                      endSnap
+                                                                          .snappedTo!)
+                                                                  .abs();
+                                                          if (startDist <=
+                                                              endDist) {
+                                                            nextStart =
+                                                                startSnap.value;
+                                                            hitSnap = startSnap
+                                                                .snappedTo;
+                                                          } else if (endSnap
+                                                                      .value -
+                                                                  length >=
+                                                              0.0) {
+                                                            nextStart =
+                                                                endSnap.value -
+                                                                length;
+                                                            hitSnap = endSnap
+                                                                .snappedTo;
+                                                          }
+                                                        } else if (startSnap
+                                                                .snappedTo !=
+                                                            null) {
+                                                          nextStart =
+                                                              startSnap.value;
+                                                          hitSnap = startSnap
+                                                              .snappedTo;
+                                                        } else if (endSnap
+                                                                    .snappedTo !=
+                                                                null &&
+                                                            endSnap.value -
+                                                                    length >=
+                                                                0.0) {
+                                                          nextStart =
+                                                              endSnap.value -
+                                                              length;
+                                                          hitSnap =
+                                                              endSnap.snappedTo;
+                                                        }
+
+                                                        _updateSnapFeedback(
+                                                          hitSnap,
+                                                        );
+                                                        flow.editor.moveLayer(
+                                                          layer.id,
+                                                          start: nextStart,
+                                                          end:
+                                                              nextStart +
+                                                              length,
+                                                        );
+                                                        flow.refresh();
+                                                      },
+                                                      onResizeStartBegin: () {
+                                                        _dragRawStart =
+                                                            layer.start;
+                                                        _dragRawEnd = layer.end;
+                                                        _lastSnapTarget = null;
+                                                      },
+                                                      onResizeStartDelta: (deltaSec) {
+                                                        final fixedEnd =
+                                                            _dragRawEnd ??
+                                                            layer.end;
+                                                        final maxStart =
+                                                            math.max(
+                                                              0.0,
+                                                              fixedEnd -
+                                                                  _minLayerDuration,
+                                                            );
+                                                        final rawStart =
+                                                            ((_dragRawStart ??
+                                                                        layer
+                                                                            .start) +
+                                                                    deltaSec)
+                                                                .clamp(
+                                                                  0.0,
+                                                                  maxStart,
+                                                                )
+                                                                .toDouble();
+                                                        _dragRawStart =
+                                                            rawStart;
+
+                                                        final targets =
+                                                            <double>[
+                                                              clampedPlayhead,
+                                                              ..._clipCutBoundaries(
+                                                                project,
+                                                              ),
+                                                            ];
+                                                        final snap = _snapTime(
+                                                          rawStart,
+                                                          targets,
+                                                        );
+                                                        final nextStart = snap
+                                                            .value
+                                                            .clamp(
+                                                              0.0,
+                                                              maxStart,
+                                                            )
+                                                            .toDouble();
+                                                        final hitSnap =
+                                                            snap.snappedTo !=
+                                                                    null &&
+                                                                (nextStart -
+                                                                            snap.snappedTo!)
+                                                                        .abs() <
+                                                                    1e-4
+                                                            ? snap.snappedTo
+                                                            : null;
+                                                        _updateSnapFeedback(
+                                                          hitSnap,
+                                                        );
+                                                        flow.editor.moveLayer(
+                                                          layer.id,
+                                                          start: nextStart,
+                                                          end: fixedEnd,
+                                                        );
+                                                        flow.refresh();
+                                                      },
+                                                      onResizeEndBegin: () {
+                                                        _dragRawStart =
+                                                            layer.start;
+                                                        _dragRawEnd = layer.end;
+                                                        _lastSnapTarget = null;
+                                                      },
+                                                      onResizeEndDelta: (deltaSec) {
+                                                        final fixedStart =
+                                                            _dragRawStart ??
+                                                            layer.start;
+                                                        final minEnd =
+                                                            fixedStart +
+                                                            _minLayerDuration;
+                                                        final rawEnd = math.max(
+                                                          minEnd,
+                                                          (_dragRawEnd ??
+                                                                  layer.end) +
+                                                              deltaSec,
+                                                        );
+                                                        _dragRawEnd = rawEnd;
+
+                                                        final targets =
+                                                            <double>[
+                                                              clampedPlayhead,
+                                                              ..._clipCutBoundaries(
+                                                                project,
+                                                              ),
+                                                            ];
+                                                        final snap = _snapTime(
+                                                          rawEnd,
+                                                          targets,
+                                                        );
+                                                        final nextEnd = math
+                                                            .max(
+                                                              minEnd,
+                                                              snap.value,
+                                                            );
+                                                        final hitSnap =
+                                                            snap.snappedTo !=
+                                                                    null &&
+                                                                (nextEnd -
+                                                                            snap.snappedTo!)
+                                                                        .abs() <
+                                                                    1e-4
+                                                            ? snap.snappedTo
+                                                            : null;
+                                                        _updateSnapFeedback(
+                                                          hitSnap,
+                                                        );
+                                                        flow.editor.moveLayer(
+                                                          layer.id,
+                                                          start: fixedStart,
+                                                          end: nextEnd,
+                                                        );
+                                                        flow.refresh();
+                                                      },
+                                                      onDragEnd:
+                                                          _clearDragState,
+                                                      onDelete: () {
+                                                        HapticFeedback.lightImpact();
+                                                        flow.editor.deleteLayer(
+                                                          layer.id,
+                                                        );
+                                                        flow.refresh();
+                                                      },
+                                                    ),
+                                                  ),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+
+                                        // Crisp vertical magnetic snap guide
+                                        if (_snapGuideSeconds != null)
+                                          Positioned(
+                                            left:
+                                                halfW +
+                                                (_snapGuideSeconds! *
+                                                    _pixelsPerSecond) -
+                                                1,
+                                            top: 0,
+                                            bottom: 0,
+                                            child: IgnorePointer(
+                                              child: Container(
+                                                key: const Key(
+                                                  'timeline-snap-guide',
+                                                ),
+                                                width: 2,
+                                                decoration: BoxDecoration(
+                                                  color: const Color(
+                                                    0xFF38BDF8,
+                                                  ),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: const Color(
+                                                        0xFF38BDF8,
+                                                      ).withValues(alpha: 0.65),
+                                                      blurRadius: 6,
+                                                      spreadRadius: 0.5,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -1295,8 +2097,9 @@ class _EditScreenState extends ConsumerState<EditScreen> {
   }
 }
 
-/// Proportional timeline clip with direct-manipulation white bracket trim handles.
-class _ProportionalClipBlock extends StatelessWidget {
+/// Proportional timeline clip with adaptive filmstrip thumbnails and
+/// direct-manipulation white bracket trim handles.
+class _ProportionalClipBlock extends StatefulWidget {
   const _ProportionalClipBlock({
     required this.clip,
     required this.label,
@@ -1304,9 +2107,13 @@ class _ProportionalClipBlock extends StatelessWidget {
     required this.width,
     required this.selected,
     required this.pixelsPerSecond,
+    required this.filmstrip,
     required this.onTap,
+    required this.onTrimInStart,
     required this.onTrimInDelta,
+    required this.onTrimOutStart,
     required this.onTrimOutDelta,
+    required this.onTrimEnd,
   });
 
   final EditClip clip;
@@ -1315,33 +2122,155 @@ class _ProportionalClipBlock extends StatelessWidget {
   final double width;
   final bool selected;
   final double pixelsPerSecond;
+  final FilmstripExtractor filmstrip;
   final VoidCallback onTap;
+  final VoidCallback onTrimInStart;
   final void Function(double deltaSeconds) onTrimInDelta;
+  final VoidCallback onTrimOutStart;
   final void Function(double deltaSeconds) onTrimOutDelta;
+  final VoidCallback onTrimEnd;
+
+  @override
+  State<_ProportionalClipBlock> createState() => _ProportionalClipBlockState();
+}
+
+class _ProportionalClipBlockState extends State<_ProportionalClipBlock> {
+  List<String> _frames = const <String>[];
+  String? _lastRequestKey;
+
+  int _targetFrameCount(double width) {
+    if (width >= 420) return 12;
+    if (width >= 180) return 8;
+    return 4;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _syncFilmstrip();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ProportionalClipBlock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldCount = _targetFrameCount(oldWidget.width);
+    final nextCount = _targetFrameCount(widget.width);
+    if (oldWidget.clip.src != widget.clip.src ||
+        oldCount != nextCount ||
+        !identical(oldWidget.filmstrip, widget.filmstrip)) {
+      _syncFilmstrip();
+    }
+  }
+
+  void _syncFilmstrip() {
+    final src = widget.clip.src;
+    final count = _targetFrameCount(widget.width);
+    final requestKey = '$src::$count';
+
+    final cached = widget.filmstrip.peekCache(src, count: count);
+    if (cached != null) {
+      _lastRequestKey = requestKey;
+      if (_frames != cached) {
+        _frames = cached;
+      }
+      return;
+    }
+
+    if (_lastRequestKey == requestKey) return;
+    _lastRequestKey = requestKey;
+    _extractFilmstrip(src, count, requestKey);
+  }
+
+  Future<void> _extractFilmstrip(
+    String src,
+    int count,
+    String requestKey,
+  ) async {
+    final frames = await widget.filmstrip.extract(
+      src,
+      count: count,
+      durationSeconds: widget.clip.outPoint > 0 ? widget.clip.outPoint : null,
+    );
+    if (!mounted || _lastRequestKey != requestKey) return;
+    if (frames.isNotEmpty) {
+      setState(() => _frames = frames);
+    } else if (_frames.isNotEmpty) {
+      setState(() => _frames = const <String>[]);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final fallbackDark =
+        Color.lerp(widget.color, Colors.black, 0.28) ?? widget.color;
     return GestureDetector(
-      key: Key('clip-${clip.id}'),
-      onTap: onTap,
+      key: Key('clip-${widget.clip.id}'),
+      onTap: widget.onTap,
       child: Container(
-        width: width,
+        width: widget.width,
         height: 58,
         margin: const EdgeInsets.only(right: 2),
         decoration: BoxDecoration(
-          color: color,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [widget.color, fallbackDark],
+          ),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: selected ? Colors.white : Colors.white12,
-            width: selected ? 2.2 : 1,
+            color: widget.selected ? Colors.white : Colors.white12,
+            width: widget.selected ? 2.2 : 1,
           ),
         ),
         child: Stack(
           children: [
+            // Adaptive extracted JPEG filmstrip strip behind label/badges
+            if (_frames.isNotEmpty) ...[
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Row(
+                    key: Key('clip-filmstrip-${widget.clip.id}'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final framePath in _frames)
+                        Expanded(
+                          child: Image.file(
+                            File(framePath),
+                            fit: BoxFit.cover,
+                            gaplessPlayback: true,
+                            filterQuality: FilterQuality.low,
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.45),
+                          Colors.black.withValues(alpha: 0.12),
+                          Colors.black.withValues(alpha: 0.55),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+
             // Clip title + speed/reverse badges
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: selected ? 18 : 8,
+                horizontal: widget.selected ? 18 : 8,
                 vertical: 6,
               ),
               child: Column(
@@ -1349,29 +2278,33 @@ class _ProportionalClipBlock extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    label,
+                    widget.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
+                      shadows: [Shadow(color: Colors.black54, blurRadius: 3)],
                     ),
                   ),
                   Row(
                     children: [
                       Flexible(
                         child: Text(
-                          '${clip.timelineLength.toStringAsFixed(1)}s',
+                          '${widget.clip.timelineLength.toStringAsFixed(1)}s',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 10,
                             color: Colors.white70,
+                            shadows: [
+                              Shadow(color: Colors.black54, blurRadius: 3),
+                            ],
                           ),
                         ),
                       ),
-                      if (clip.speed != 1)
+                      if (widget.clip.speed != 1)
                         Container(
                           margin: const EdgeInsets.only(left: 4),
                           padding: const EdgeInsets.symmetric(
@@ -1379,18 +2312,18 @@ class _ProportionalClipBlock extends StatelessWidget {
                             vertical: 1,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.black38,
+                            color: Colors.black54,
                             borderRadius: BorderRadius.circular(5),
                           ),
                           child: Text(
-                            '${clip.speed}×',
+                            '${widget.clip.speed}×',
                             style: const TextStyle(
                               fontSize: 9,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
-                      if (clip.reverse)
+                      if (widget.clip.reverse)
                         Container(
                           margin: const EdgeInsets.only(left: 3),
                           padding: const EdgeInsets.symmetric(
@@ -1416,39 +2349,45 @@ class _ProportionalClipBlock extends StatelessWidget {
             ),
 
             // Left white bracket trim handle (In point)
-            if (selected)
+            if (widget.selected)
               Positioned(
                 left: 0,
                 top: 0,
                 bottom: 0,
                 child: GestureDetector(
-                  key: Key('trim-handle-in-${clip.id}'),
+                  key: Key('trim-handle-in-${widget.clip.id}'),
                   behavior: HitTestBehavior.opaque,
+                  onHorizontalDragStart: (_) => widget.onTrimInStart(),
                   onHorizontalDragUpdate: (details) {
-                    final delta = details.delta.dx / pixelsPerSecond;
-                    if (delta.abs() > 0.005) {
-                      onTrimInDelta(delta * clip.speed);
+                    final delta = details.delta.dx / widget.pixelsPerSecond;
+                    if (delta.abs() > 0.002) {
+                      widget.onTrimInDelta(delta * widget.clip.speed);
                     }
                   },
+                  onHorizontalDragEnd: (_) => widget.onTrimEnd(),
+                  onHorizontalDragCancel: widget.onTrimEnd,
                   child: const _TrimBracketHandle(isLeft: true),
                 ),
               ),
 
             // Right white bracket trim handle (Out point)
-            if (selected)
+            if (widget.selected)
               Positioned(
                 right: 0,
                 top: 0,
                 bottom: 0,
                 child: GestureDetector(
-                  key: Key('trim-handle-out-${clip.id}'),
+                  key: Key('trim-handle-out-${widget.clip.id}'),
                   behavior: HitTestBehavior.opaque,
+                  onHorizontalDragStart: (_) => widget.onTrimOutStart(),
                   onHorizontalDragUpdate: (details) {
-                    final delta = details.delta.dx / pixelsPerSecond;
-                    if (delta.abs() > 0.005) {
-                      onTrimOutDelta(delta * clip.speed);
+                    final delta = details.delta.dx / widget.pixelsPerSecond;
+                    if (delta.abs() > 0.002) {
+                      widget.onTrimOutDelta(delta * widget.clip.speed);
                     }
                   },
+                  onHorizontalDragEnd: (_) => widget.onTrimEnd(),
+                  onHorizontalDragCancel: widget.onTrimEnd,
                   child: const _TrimBracketHandle(isLeft: false),
                 ),
               ),
@@ -1493,14 +2432,30 @@ class _LayerBar extends StatelessWidget {
     required this.layer,
     required this.width,
     required this.selected,
+    required this.pixelsPerSecond,
     required this.onTap,
+    required this.onMoveStart,
+    required this.onMoveDelta,
+    required this.onResizeStartBegin,
+    required this.onResizeStartDelta,
+    required this.onResizeEndBegin,
+    required this.onResizeEndDelta,
+    required this.onDragEnd,
     required this.onDelete,
   });
 
   final EditLayer layer;
   final double width;
   final bool selected;
+  final double pixelsPerSecond;
   final VoidCallback onTap;
+  final VoidCallback onMoveStart;
+  final void Function(double deltaSeconds) onMoveDelta;
+  final VoidCallback onResizeStartBegin;
+  final void Function(double deltaSeconds) onResizeStartDelta;
+  final VoidCallback onResizeEndBegin;
+  final void Function(double deltaSeconds) onResizeEndDelta;
+  final VoidCallback onDragEnd;
   final VoidCallback onDelete;
 
   @override
@@ -1510,43 +2465,141 @@ class _LayerBar extends StatelessWidget {
         : (layer.effect == 'fisheye'
               ? const Color(0xFF2B7A8C)
               : const Color(0xFF6B4FA0));
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: width,
-        height: 30,
-        padding: const EdgeInsets.only(left: 10, right: 2),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: selected ? Colors.white : Colors.transparent,
-            width: 1.5,
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                layer.effect ?? 'Light',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
+    return SizedBox(
+      width: width,
+      height: 30,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              key: Key('layer-${layer.id}'),
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              onHorizontalDragStart: (_) => onMoveStart(),
+              onHorizontalDragUpdate: (details) {
+                final delta = details.delta.dx / pixelsPerSecond;
+                if (delta.abs() > 0.002) {
+                  onMoveDelta(delta);
+                }
+              },
+              onHorizontalDragEnd: (_) => onDragEnd(),
+              onHorizontalDragCancel: onDragEnd,
+              child: Container(
+                padding: EdgeInsets.only(
+                  left: selected ? 14 : 10,
+                  right: selected ? 12 : 2,
+                ),
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: selected ? Colors.white : Colors.transparent,
+                    width: 1.5,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        layer.effect ?? 'Light',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      key: Key('delete-layer-${layer.id}'),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 24,
+                        minHeight: 24,
+                      ),
+                      iconSize: 14,
+                      onPressed: onDelete,
+                      icon: const Icon(Icons.close, color: Colors.white70),
+                    ),
+                  ],
                 ),
               ),
             ),
-            IconButton(
-              key: Key('delete-layer-${layer.id}'),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
-              iconSize: 14,
-              onPressed: onDelete,
-              icon: const Icon(Icons.close, color: Colors.white70),
+          ),
+
+          // Left resize handle on selected layer
+          if (selected)
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: GestureDetector(
+                key: Key('layer-handle-start-${layer.id}'),
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragStart: (_) => onResizeStartBegin(),
+                onHorizontalDragUpdate: (details) {
+                  final delta = details.delta.dx / pixelsPerSecond;
+                  if (delta.abs() > 0.002) {
+                    onResizeStartDelta(delta);
+                  }
+                },
+                onHorizontalDragEnd: (_) => onDragEnd(),
+                onHorizontalDragCancel: onDragEnd,
+                child: const _LayerEdgeHandle(isLeft: true),
+              ),
             ),
-          ],
+
+          // Right resize handle on selected layer
+          if (selected)
+            Positioned(
+              right: 0,
+              top: 0,
+              bottom: 0,
+              child: GestureDetector(
+                key: Key('layer-handle-end-${layer.id}'),
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragStart: (_) => onResizeEndBegin(),
+                onHorizontalDragUpdate: (details) {
+                  final delta = details.delta.dx / pixelsPerSecond;
+                  if (delta.abs() > 0.002) {
+                    onResizeEndDelta(delta);
+                  }
+                },
+                onHorizontalDragEnd: (_) => onDragEnd(),
+                onHorizontalDragCancel: onDragEnd,
+                child: const _LayerEdgeHandle(isLeft: false),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LayerEdgeHandle extends StatelessWidget {
+  const _LayerEdgeHandle({required this.isLeft});
+
+  final bool isLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 11,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.horizontal(
+          left: isLeft ? const Radius.circular(7) : Radius.zero,
+          right: isLeft ? Radius.zero : const Radius.circular(7),
+        ),
+      ),
+      alignment: Alignment.center,
+      child: Container(
+        width: 2,
+        height: 12,
+        decoration: BoxDecoration(
+          color: Colors.black87,
+          borderRadius: BorderRadius.circular(1),
         ),
       ),
     );

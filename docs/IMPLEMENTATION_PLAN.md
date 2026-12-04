@@ -1,6 +1,8 @@
 # FrameFlow implementation plan
 
-FrameFlow turns one high frame rate video from Photos into four new videos: slow motion, normal speed, time-lapse and cinematic. It saves all four to the camera roll automatically. There's no camera view and no recording. The app is built in Flutter for iOS and Android.
+> **Update (record-first re-scope):** FrameFlow now launches directly on `RecordScreen` with in-app high-frame-rate camera capture (`720p@240`, `1080p@120/240`, `4K@60`), automatically derives Slow Motion / Normal / Time-lapse / Cinematic versions into the `FrameFlow` album, includes an in-app artifact viewer on `SavedScreen`, and provides a pro mobile NLE `EditScreen` (stationary playhead, zoomable ruler, bracket trim handles), smooth slow motion (`minterpolate`), Apple Vision / ML Kit Subject Segmentation background blur (failing clearly when unavailable), golden HLG/VFR/30 fps media fixtures (`test/export/golden_media_test.dart`), and a live voice agent with tap-to-confirm `export`/`delete`. Photos and Files import remain supported as a secondary entry point (iCloud download progress was dropped in the record-first re-scope). See [README.md](../README.md) for current shipped behavior.
+
+FrameFlow turns one high-frame-rate video—recorded directly in-app on `RecordScreen` or imported from Photos/Files—into four new videos: slow motion, normal speed, time-lapse, and cinematic. It saves all four to the `FrameFlow` album automatically. The app is built in Flutter for iOS and Android.
 
 ## 1. Repo and project setup
 - Create a public `FrameFlow` repo under NoJuanNobody on GitHub and push the current build, including `design/` with `frameflow.figcraft` and the PNGs.
@@ -195,11 +197,12 @@ An optional agent you talk to that edits for you. You supply your own OpenRouter
 - Android permissions: `READ_MEDIA_VIDEO` on Android 13 and later, and `READ_EXTERNAL_STORAGE` on Android 12 and earlier. Saving through MediaStore needs no extra permission on Android 10 and later.
 - Save each version as soon as it finishes, rather than waiting for all four. Name the files `FrameFlow_<clip>_slowmo.mp4` and so on.
 
-## 7. UI, matching `frameflow.figcraft`
+## 7. UI, matching `frameflow.figcraft` (extended for record-first flow)
+0. **Record (`RecordScreen`, launch screen)**: in-app high-frame-rate camera capture supporting `720p@240`, `1080p@120/240`, and `4K@60`, feeding straight into automatic 4-format derivation, with quick access to Pick from Photos/Files.
 1. **Pick a video**: a big Choose from Photos button, plus a 2×3 grid of recent videos showing length and an fps tag (240 or 120, from the probe). Tapping a video starts processing right away.
 2. **Creating versions**: a card for the source clip, then four big tiles showing queued, a progress bar with percent, a check, or failed with a retry button. The line "Extracting frames from your video…" sits underneath. Cancel is a small button.
-3. **Saved**: a big check, "Saved to Camera Roll", four rows, a big Choose Another Video button, View in Photos, and an optional **Edit** button.
-4. **Edit** (optional, see 4c): preview with a big Play button, the main clip track, layer bars underneath, and a bottom toolbar of big buttons (Speed, Reverse, Lens, Light, Split, Trim, Undo, Redo). Export at the top right returns to Saved with the extra file added.
+3. **Saved (`SavedScreen`)**: a big check, "Saved to Camera Roll", an in-app artifact viewer with mode switcher and descriptions, four rows, a big Record / Choose Another Video button, View in Photos, and an **Edit** button.
+4. **Edit (`EditScreen`, pro mobile NLE, see 4c)**: preview with stationary playhead, zoomable time ruler, bracket trim handles, interactive clip and layer tracks, and a bottom toolbar of big buttons (Speed, Reverse, Lens, Light, Split, Trim, Undo, Redo). Export at the top right returns to Saved with the extra file added.
 - A floating mic button (the AI agent, see 4d) appears on Creating versions and Edit only.
 - Design: dark theme, red accent `#E5302A`, large tap targets of at least 56 px.
 
